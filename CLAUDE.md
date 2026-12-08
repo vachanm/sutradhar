@@ -302,7 +302,7 @@ Each phase ends with: it runs on a real Android phone via Expo Go (or dev build)
 - After each phase, update the "Status" section below with the date and any leftovers, and end with "Say `next phase` to start Phase N: <name>."
 
 ## 14. Status
-- [ ] Setup — repo, .gitignore, public GitHub, Sarvam docs MCP
+- [x] Setup — repo, .gitignore, public GitHub, Sarvam docs MCP (8 Dec 2026). Repo: github.com/vachanm/sutradhar; secret scanning + push protection on. Leftover: Node is v25 (not LTS) — switch to 24 LTS if Expo complains in Phase 0.
 - [ ] Phase 0 — Scaffold
 - [ ] Phase 1 — Design system
 - [ ] Phase 2 — Data + API
