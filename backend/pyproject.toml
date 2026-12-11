@@ -1,0 +1,32 @@
+[project]
+name = "sutradhar-backend"
+version = "0.1.0"
+description = "Sutradhar API: bookings, artist voice agent and scheduled jobs"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.165.2",
+    "httpx>=0.28.1",
+    "pydantic-settings>=2.16.4",
+    "supabase>=2.34.1",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

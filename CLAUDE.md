@@ -193,8 +193,8 @@ Use only our own photos (in `/app/assets/photos`: Kalaripayattu fire rings, spar
 ```
 /                     monorepo
 ├── CLAUDE.md
-├── app/              Expo (React Native, TypeScript, expo-router)
-│   ├── app/          routes: (customer)/..., (artist)/..., onboarding/...
+├── app/              Expo (React Native, TypeScript, expo-router) — SDK 58
+│   ├── src/app/      routes: (customer)/..., (artist)/..., onboarding/...  (Expo SDK 58 default location)
 │   ├── src/components/ui, src/features/*, src/lib (api, i18n, theme, storage, offline queue)
 │   ├── src/i18n/{en,ml,kn,hi}.json
 │   └── assets/{photos,fonts,motifs}
@@ -303,7 +303,7 @@ Each phase ends with: it runs on a real Android phone via Expo Go (or dev build)
 
 ## 14. Status
 - [x] Setup — repo, .gitignore, public GitHub, Sarvam docs MCP (8 Dec 2026). Repo: github.com/vachanm/sutradhar; secret scanning + push protection on. Leftover: Node is v25 (not LTS) — switch to 24 LTS if Expo complains in Phase 0.
-- [ ] Phase 0 — Scaffold
+- [x] Phase 0 — Scaffold (11 Dec 2026). Expo SDK 58 (routes in `app/src/app/`), FastAPI on Python 3.13 via uv, Supabase project linked (legacy JWT keys), `/health` verifies Supabase URL + service key. Node 25 works so far. Leftovers: Expo Go shows its own splash, so an in-app overlay mimics ours (real splash appears in the APK); harmless Starlette `httpx2` deprecation warning in tests.
 - [ ] Phase 1 — Design system
 - [ ] Phase 2 — Data + API
 - [ ] Phase 3 — Customer core
