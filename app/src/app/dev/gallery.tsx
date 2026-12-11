@@ -58,7 +58,7 @@ const photo = {
   weapons: require('@/assets/images/photos/kalari-weapons.jpg'),
 };
 
-// Sample content for the gallery only. TODO(team-check): wording before real use.
+// Sample content for the gallery only (real story text lives in supabase/seed.sql).
 const STORY: StorySection[] = [
   {
     id: 'what',

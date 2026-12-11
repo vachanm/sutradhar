@@ -4,7 +4,7 @@
 -- `uv run python -m app.db seed`.
 --
 -- All troupes, venues, schools, resorts and people are FICTIONAL.
--- TODO(team-check): art-form story text and show descriptions.
+-- Kalaripayattu story text (en/hi/ml) reviewed by the team, 11 Dec 2026.
 
 truncate table
   public.audit_log, public.notifications, public.pending_actions, public.agent_memory,
