@@ -8,6 +8,8 @@ import { Badge, Button, Card, Icon, IconButton, Text, useToast } from '@/compone
 import { apiGet, apiPost, type Health } from '@/lib/api';
 import { config } from '@/lib/config';
 import { haptic } from '@/lib/haptics';
+import { useAuth } from '@/lib/auth';
+import { useOnboarding } from '@/lib/onboarding';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { colors, spacing, type ColorToken } from '@/lib/theme';
 
@@ -128,6 +130,25 @@ export default function DevStatus() {
               onPress={() => setConfirmReset(true)}
             />
           )}
+        </Card>
+
+        <Card>
+          <Text variant="h2">Start over</Text>
+          <Text variant="body" color="body" style={{ marginVertical: spacing.sm }}>
+            Signs out and replays onboarding from &quot;Choose your language&quot;, like a fresh
+            install.
+          </Text>
+          <Button
+            label="Start over"
+            icon="restart"
+            variant="secondary"
+            fullWidth
+            onPress={async () => {
+              await useAuth.getState().signOut();
+              useOnboarding.getState().reset();
+              router.replace('/');
+            }}
+          />
         </Card>
 
         <Button

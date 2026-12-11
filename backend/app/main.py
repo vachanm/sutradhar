@@ -4,7 +4,18 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import art_forms, auth, bookings, dev, guides, health, shows, tickets, venues
+from app.api import (
+    art_forms,
+    auth,
+    bookings,
+    dev,
+    guides,
+    health,
+    saved,
+    shows,
+    tickets,
+    venues,
+)
 from app.core.config import get_settings
 from app.core.db import close_pool, open_pool
 from app.core.errors import install_error_handlers
@@ -28,7 +39,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     install_error_handlers(app)
-    for r in (health, auth, art_forms, shows, venues, bookings, tickets, guides, dev):
+    for r in (health, auth, art_forms, shows, venues, bookings, tickets, guides, saved, dev):
         app.include_router(r.router)
     return app
 

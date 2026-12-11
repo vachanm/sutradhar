@@ -64,8 +64,9 @@ Hackathon rules allow sandboxed integrations if they are clearly labelled. Every
 | What | How it is simulated | Switch |
 |---|---|---|
 | Phone OTP | No SMS is sent; the backend accepts demo code `123456` (still rate-limited, 5 tries) | `DEMO_OTP=true` (backend) |
-| Ticket payments | `POST /bookings/{id}/pay/mock` marks the payment paid; Razorpay test mode arrives in Phase 3 | always TEST MODE |
-| Refunds | Cancelling a show or a ticket marks payments `refunded`; no money moves | always TEST MODE |
+| Ticket payments | **Razorpay TEST mode** payment links (test keys only — the backend refuses `rzp_live_` keys), opened in an in-app browser; signature verified on return. Fallback: in-app test payment (`POST /bookings/{id}/pay/mock`) | `RAZORPAY_KEY_ID/SECRET` (backend) |
+| Refunds | Razorpay-paid tickets are refunded through Razorpay's test API; others are marked `refunded`. No real money moves | always TEST MODE |
+| Location | Tourists can pick a demo place (Munnar, Kochi, Udupi, Mysuru) instead of GPS, so the Munnar demo works anywhere | in-app |
 | Demo data | Fictional troupes, venues, people and phone numbers (`+91 90000 00xxx`); `POST /dev/reset` restores them | `DEMO_MODE=true` (backend) |
 
 ## Demo accounts (TEST MODE)
@@ -82,6 +83,14 @@ Sign in with any of these and code `123456` (they're also listed as chips on the
 | 90000 00401 | Anjali, Kala Mitra helper |
 
 Any other Indian mobile number also works and creates a new customer account.
+
+## Razorpay test payments
+
+Use Razorpay's test details on the checkout page: card `4111 1111 1111 1111`, any future expiry, any CVV (then tap **Success** on the test bank page), or UPI ID `success@razorpay`.
+
+## Maps
+
+`react-native-maps` works in Expo Go with no key. The standalone APK (Phase 9) needs a Google Maps Android API key in the `react-native-maps` config plugin (`androidGoogleMapsApiKey`, via `app.config.js` + env var).
 
 ## Architecture notes
 

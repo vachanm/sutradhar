@@ -24,7 +24,8 @@ async def my_tickets(profile: Profile, conn: Conn) -> list[dict[str, Any]]:
     """The wallet: confirmed bookings with their ticket, soonest first."""
     cur = await conn.execute(
         f"""{BOOKING_SELECT} where b.customer_id = %s and b.status = 'confirmed'
-            and t.id is not null order by s.starts_at""",
+            and t.id is not null
+            order by (s.starts_at + make_interval(mins => s.duration_min) < now()), s.starts_at""",
         (profile["id"],),
     )
     return [shape_booking(r) for r in await cur.fetchall()]
@@ -88,14 +89,3 @@ async def show_tickets(show_id: UUID, artist: Artist, conn: Conn) -> dict[str, A
     )
     rows = await cur.fetchall()
     return {"show_id": show_id, "count": len(rows), "tickets": rows}
-
-
-@router.get("/bookings/{booking_id}/ticket")
-async def booking_ticket(booking_id: UUID, profile: Profile, conn: Conn) -> dict[str, Any]:
-    cur = await conn.execute(
-        f"{BOOKING_SELECT} where b.id = %s and b.customer_id = %s", (booking_id, profile["id"])
-    )
-    row = await cur.fetchone()
-    if not row or not row["ticket_id"]:
-        raise not_found("ticket")
-    return shape_booking(row)

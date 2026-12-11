@@ -55,3 +55,14 @@ export function stampDate(iso: string): string {
   ];
   return `${day} ${months[m]}`;
 }
+
+/** "2 d 3 h", "3 h 20 min", "12 min". */
+export function formatCountdown(ms: number, t: TFunction): string {
+  const mins = Math.max(0, Math.round(ms / 60_000));
+  const d = Math.floor(mins / 1440);
+  const h = Math.floor((mins % 1440) / 60);
+  const m = mins % 60;
+  if (d > 0) return `${t('time.d', { count: d })} ${t('time.h', { count: h })}`;
+  if (h > 0) return `${t('time.h', { count: h })} ${t('time.m', { count: m })}`;
+  return t('time.m', { count: m });
+}

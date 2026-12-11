@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     database_url: str = ""
 
     app_jwt_secret: str = ""
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
     token_days: int = 30
 
     # Demo / simulation switches (listed in README "Simulations")

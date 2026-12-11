@@ -38,7 +38,13 @@
       ],
       "expo-localization",
       "expo-status-bar",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Sutradhar uses your location to show folk performances and guides near you."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

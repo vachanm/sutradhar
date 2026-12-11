@@ -1,0 +1,143 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { currentLanguage } from '@/i18n';
+
+import { api, apiGet } from './api';
+import { useAuth } from './auth';
+import type { ArtForm, Booking, Guide, Show, Story } from './types';
+
+export type ShowFilters = {
+  when?: 'tonight' | 'tomorrow' | 'weekend' | 'upcoming';
+  on?: string; // YYYY-MM-DD
+  art_form?: string;
+  radius_km?: number;
+  max_price?: number;
+  story_language?: string;
+  family?: boolean;
+  deals?: boolean;
+  q?: string;
+  sort?: 'time' | 'distance';
+  limit?: number;
+};
+
+function qs(params: Record<string, string | number | boolean | undefined | null>) {
+  const parts = Object.entries(params)
+    .filter(([, v]) => v !== undefined && v !== null && v !== '' && v !== false)
+    .map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`);
+  return parts.length ? `?${parts.join('&')}` : '';
+}
+
+export function useShows(filters: ShowFilters, at?: { lat: number; lng: number }) {
+  const lang = currentLanguage();
+  const params = { ...filters, lat: at?.lat, lng: at?.lng, lang };
+  return useQuery({
+    queryKey: ['shows', params],
+    queryFn: () => apiGet<Show[]>(`/shows${qs(params)}`),
+  });
+}
+
+export function useShow(id: string, at?: { lat: number; lng: number }) {
+  const lang = currentLanguage();
+  return useQuery({
+    queryKey: ['show', id, lang, at?.lat, at?.lng],
+    queryFn: () => apiGet<Show>(`/shows/${id}${qs({ lang, lat: at?.lat, lng: at?.lng })}`),
+    refetchInterval: 15_000, // live seats left
+  });
+}
+
+export function useArtForms() {
+  const lang = currentLanguage();
+  return useQuery({
+    queryKey: ['art-forms', lang],
+    queryFn: () => apiGet<ArtForm[]>(`/art-forms?lang=${lang}`),
+    staleTime: 60 * 60_000,
+  });
+}
+
+export function useStory(slug: string | undefined) {
+  const lang = currentLanguage();
+  return useQuery({
+    queryKey: ['story', slug, lang],
+    queryFn: () => apiGet<Story>(`/art-forms/${slug}/story?lang=${lang}`),
+    enabled: !!slug,
+    staleTime: 60 * 60_000,
+  });
+}
+
+export function useGuides(params: {
+  lat: number;
+  lng: number;
+  radius_km?: number;
+  language?: string;
+}) {
+  return useQuery({
+    queryKey: ['guides', params],
+    queryFn: () => apiGet<Guide[]>(`/guides${qs(params)}`),
+  });
+}
+
+export function useGuide(id: string | undefined) {
+  return useQuery({
+    queryKey: ['guide', id],
+    queryFn: () => apiGet<Guide>(`/guides/${id}`),
+    enabled: !!id,
+  });
+}
+
+export function useTickets() {
+  const token = useAuth((s) => s.token);
+  return useQuery({
+    queryKey: ['tickets'],
+    queryFn: () => apiGet<Booking[]>('/tickets'),
+    enabled: !!token,
+  });
+}
+
+export function useBookings() {
+  const token = useAuth((s) => s.token);
+  return useQuery({
+    queryKey: ['bookings'],
+    queryFn: () => apiGet<Booking[]>('/bookings'),
+    enabled: !!token,
+  });
+}
+
+export function useBooking(id: string | undefined) {
+  return useQuery({
+    queryKey: ['booking', id],
+    queryFn: () => apiGet<Booking>(`/bookings/${id}`),
+    enabled: !!id,
+  });
+}
+
+export function useSaved() {
+  const qc = useQueryClient();
+  const token = useAuth((s) => s.token);
+  const ids = useQuery({
+    queryKey: ['saved-ids'],
+    queryFn: () => apiGet<string[]>('/me/saved/ids'),
+    enabled: !!token,
+  });
+  const toggle = useMutation({
+    mutationFn: ({ id, save }: { id: string; save: boolean }) =>
+      api(`/me/saved/${id}`, { method: save ? 'PUT' : 'DELETE' }),
+    onMutate: async ({ id, save }) => {
+      qc.setQueryData<string[]>(['saved-ids'], (old = []) =>
+        save ? [...old, id] : old.filter((x) => x !== id),
+      );
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ['saved-ids'] });
+      qc.invalidateQueries({ queryKey: ['saved'] });
+    },
+  });
+  return { ids: new Set(ids.data ?? []), toggle };
+}
+
+export function useSavedShows() {
+  const lang = currentLanguage();
+  return useQuery({
+    queryKey: ['saved', lang],
+    queryFn: () => apiGet<Show[]>(`/me/saved?lang=${lang}`),
+  });
+}

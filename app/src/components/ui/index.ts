@@ -27,3 +27,5 @@ export { Text, useTypeSize, type TextProps, type TextVariant } from './Text';
 export { TicketCard } from './TicketCard';
 export { ToastProvider, useToast } from './Toast';
 export { OtpInput } from './OtpInput';
+export { QtyStepper } from './QtyStepper';
+export { Segmented } from './Segmented';

@@ -66,3 +66,13 @@ def decide_check_in(
     if ticket.get("checked_in_at") is not None:
         return "used"
     return "valid"
+
+
+def guide_hours(starts_at: datetime, ends_at: datetime) -> float:
+    """Slot length in hours, rounded to the nearest half hour (minimum 1)."""
+    hours = (ends_at - starts_at).total_seconds() / 3600
+    return max(1.0, round(hours * 2) / 2)
+
+
+def guide_amount(rate_hour: int, hours: float) -> int:
+    return int(round(rate_hour * hours))

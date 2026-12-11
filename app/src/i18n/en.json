@@ -107,13 +107,157 @@
   },
   "errors": {
     "network": "No internet. We'll try again.",
-    "generic": "Something went wrong. Please try again."
+    "generic": "Something went wrong. Please try again.",
+    "notEnoughSeats_one": "Only {{count}} seat is left.",
+    "notEnoughSeats_other": "Only {{count}} seats are left.",
+    "soldOut": "This show is sold out.",
+    "slotTaken": "That guide slot was just taken. Pick another.",
+    "invalidReferral": "That referral code was not found.",
+    "paymentsUnavailable": "Online payment isn't working right now. Use the test payment.",
+    "showStarted": "This show has already started.",
+    "notOnSale": "This show is not taking bookings."
   },
   "shows": {
     "upcoming": "Upcoming shows"
   },
   "time": {
     "days": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-    "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    "d": "{{count}} d",
+    "h": "{{count}} h",
+    "m": "{{count}} min"
+  },
+  "booking": {
+    "title": "Book seats",
+    "seats": "Seats",
+    "addGuide": "Add a local guide",
+    "addGuideBody": "A guide meets you, explains the art form and brings you to the show.",
+    "pickGuide": "Choose a guide",
+    "pickSlot": "Choose a time",
+    "noGuides": "No guides are free near this venue.",
+    "referral": "Referral code",
+    "referralHint": "From your driver, hotel or homestay (optional)",
+    "tickets": "{{count}} × ticket",
+    "guideLine": "Guide: {{name}}, {{hours}} h",
+    "dealApplied": "Deal price applied",
+    "pay": "Pay {{amount}}",
+    "paying": "Waiting for payment…",
+    "holdNote": "Your seats are held for 10 minutes while you pay.",
+    "paymentFailed": "The payment didn't go through. Your seats are still held.",
+    "useTestPayment": "Use test payment"
+  },
+  "detail": {
+    "about": "About the show",
+    "whatYoullSee": "What you'll see",
+    "storyIn": "Story guide in",
+    "accessibility": "Getting there and access",
+    "directions": "Directions",
+    "book": "Book seats",
+    "soldOut": "Sold out",
+    "reviews_one": "{{count}} review",
+    "reviews_other": "{{count}} reviews",
+    "save": "Save",
+    "saved": "Saved",
+    "venue": "Venue",
+    "when": "When",
+    "seatsLive_one": "{{count}} seat left right now",
+    "seatsLive_other": "{{count}} seats left right now"
+  },
+  "explore": {
+    "near": "Near {{place}}",
+    "nearMe": "Near you",
+    "searchPlaceholder": "Search shows, troupes, places",
+    "list": "List",
+    "map": "Map",
+    "tonightNear": "Tonight near you",
+    "weekend": "This weekend",
+    "deals": "Last-minute deals",
+    "guides": "Guides near you",
+    "results_one": "{{count}} show",
+    "results_other": "{{count}} shows",
+    "noTonight": "No more shows tonight nearby. Try this weekend.",
+    "clear": "Clear",
+    "view": "View show"
+  },
+  "filters": {
+    "title": "Filters",
+    "when": "When",
+    "anyDay": "Any day",
+    "weekend": "Weekend",
+    "artForm": "Art form",
+    "distance": "Distance",
+    "anyDistance": "Any distance",
+    "price": "Price",
+    "under": "Under {{amount}}",
+    "anyPrice": "Any price",
+    "storyLanguage": "Story guide language",
+    "family": "Family-friendly",
+    "apply": "Show results",
+    "reset": "Reset"
+  },
+  "interests": {
+    "dance": "Dance",
+    "martial": "Martial arts",
+    "theatre": "Theatre",
+    "crafts": "Crafts",
+    "music": "Music",
+    "walks": "Walks"
+  },
+  "location": {
+    "title": "Where are you?",
+    "useGps": "Use my location",
+    "denied": "Location is off. Pick a place instead."
+  },
+  "nav": {
+    "explore": "Explore",
+    "tickets": "Tickets",
+    "profile": "Profile"
+  },
+  "onboarding": {
+    "locationTitle": "Shows near you",
+    "locationBody": "We use your location only to find performances and guides nearby. We never share it.",
+    "allowLocation": "Use my location",
+    "choosePlace": "Or pick a place",
+    "interestsTitle": "What do you enjoy?",
+    "interestsBody": "We'll show these first. You can change this any time.",
+    "next": "Next",
+    "skip": "Skip",
+    "start": "Let's go"
+  },
+  "payment": {
+    "testTitle": "Test payment",
+    "testBody": "No real money moves. This simulates a successful UPI payment.",
+    "payNow": "Pay {{amount}} (test)"
+  },
+  "profile": {
+    "title": "Profile",
+    "language": "Language",
+    "location": "Location",
+    "saved": "Saved shows",
+    "noSaved": "Nothing saved yet. Tap the heart on a show.",
+    "payments": "Payment history",
+    "devTools": "Developer tools"
+  },
+  "search": {
+    "title": "Search",
+    "empty": "No shows match. Try another word.",
+    "voiceSoon": "Voice search arrives with the voice agent."
+  },
+  "tickets": {
+    "title": "My tickets",
+    "past": "Past",
+    "empty": "No tickets yet",
+    "emptyBody": "Book a show and your ticket appears here.",
+    "findShows": "Find shows",
+    "startsIn": "Starts in {{time}}",
+    "startedAgo": "The show has started",
+    "addToCalendar": "Add to calendar",
+    "cancel": "Cancel ticket",
+    "cancelConfirm": "Cancel this ticket and get a full refund?",
+    "cancelled": "Ticket cancelled. Refund on its way (test mode).",
+    "cancelClosed": "Cancellation closes 24 hours before the show.",
+    "checkedIn": "Checked in",
+    "guide": "Your guide",
+    "refunded": "Refunded"
   }
 }

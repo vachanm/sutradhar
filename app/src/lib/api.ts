@@ -22,7 +22,11 @@ export function setOnUnauthorized(fn: (() => void) | null) {
   onUnauthorized = fn;
 }
 
-type Options = { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown; timeoutMs?: number };
+type Options = {
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  body?: unknown;
+  timeoutMs?: number;
+};
 
 /** fetch wrapper: JSON, auth header, timeout, friendly errors. Retries/offline queue arrive in Phase 9. */
 export async function api<T>(path: string, opts: Options = {}): Promise<T> {
