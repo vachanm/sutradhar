@@ -32,7 +32,8 @@
     "tonight": "Tonight",
     "perPerson": "per person",
     "minutes": "{{count}} min",
-    "km": "{{km}} km"
+    "km": "{{km}} km",
+    "tomorrow": "Tomorrow"
   },
   "badge": {
     "verified": "Verified",
@@ -87,5 +88,32 @@
     "published": "Published",
     "cancelled": "Cancelled",
     "undone": "Undone"
+  },
+  "auth": {
+    "title": "Welcome",
+    "phoneLabel": "Your mobile number",
+    "phoneHint": "We'll send a 6-digit code",
+    "sendCode": "Send code",
+    "codeLabel": "Enter the code",
+    "codeSentTo": "Sent to {{phone}}",
+    "verify": "Continue",
+    "changeNumber": "Change number",
+    "demoHint": "Demo code: 123456",
+    "invalidPhone": "Enter a 10-digit mobile number",
+    "wrongCode": "That code is not right. Try again.",
+    "tooMany": "Too many tries. Wait a few minutes.",
+    "codeExpired": "That code has expired. Ask for a new one.",
+    "signOut": "Sign out"
+  },
+  "errors": {
+    "network": "No internet. We'll try again.",
+    "generic": "Something went wrong. Please try again."
+  },
+  "shows": {
+    "upcoming": "Upcoming shows"
+  },
+  "time": {
+    "days": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
   }
 }

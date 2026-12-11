@@ -6,6 +6,7 @@ import { ArtFormIcon, BrassShield } from '@/components/motifs';
 import { formatINR } from '@/lib/format';
 import { colors, radius, spacing } from '@/lib/theme';
 
+import { ArtFormPlaceholder } from './ArtFormPlaceholder';
 import { Badge } from './Badge';
 import { Card } from './Card';
 import { Icon } from './Icon';
@@ -16,7 +17,9 @@ export type EventCardProps = {
   troupe: string;
   artForm: string;
   artFormLabel: string;
-  image: ImageSource | number;
+  /** Our photo; omit to show the illustrated art-form placeholder. */
+  image?: ImageSource | number;
+  artFormIcon?: string;
   when: string;
   venue: string;
   distanceKm?: number;
@@ -64,7 +67,11 @@ export function EventCard(p: EventCardProps) {
     return (
       <Card onPress={p.onPress} padded={false} accessibilityLabel={a11y}>
         <View style={styles.compact}>
-          <Image source={p.image} style={styles.thumb} contentFit="cover" transition={200} />
+          {p.image ? (
+            <Image source={p.image} style={styles.thumb} contentFit="cover" transition={200} />
+          ) : (
+            <ArtFormPlaceholder artForm={p.artForm} iconSlug={p.artFormIcon} style={styles.thumb} />
+          )}
           <View style={styles.compactBody}>
             <Text variant="title" numberOfLines={2}>
               {p.title}
@@ -85,9 +92,13 @@ export function EventCard(p: EventCardProps) {
   return (
     <Card onPress={p.onPress} padded={false} accessibilityLabel={a11y}>
       <View>
-        <Image source={p.image} style={styles.hero} contentFit="cover" transition={200} />
+        {p.image ? (
+          <Image source={p.image} style={styles.hero} contentFit="cover" transition={200} />
+        ) : (
+          <ArtFormPlaceholder artForm={p.artForm} iconSlug={p.artFormIcon} style={styles.hero} />
+        )}
         <View style={styles.artPill}>
-          <ArtFormIcon slug={p.artForm} size={16} color={colors.paper} />
+          <ArtFormIcon slug={p.artFormIcon ?? p.artForm} size={16} color={colors.paper} />
           <Text variant="label" color="paper" numberOfLines={1}>
             {p.artFormLabel}
           </Text>

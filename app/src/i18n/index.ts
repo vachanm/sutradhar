@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getLocales } from 'expo-localization';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
@@ -49,8 +50,20 @@ export function currentLanguage(): LanguageCode {
   return isLanguageCode(i18n.language) ? i18n.language : 'en';
 }
 
-/** Switch UI language and make sure its script font is loaded. */
+const LANG_KEY = 'sutradhar.lang';
+
+/** Re-apply the language the user picked last time (call before hiding the splash). */
+export async function restoreLanguage(): Promise<void> {
+  const saved = await AsyncStorage.getItem(LANG_KEY).catch(() => null);
+  if (isLanguageCode(saved) && saved !== i18n.language) {
+    // eslint-disable-next-line import/no-named-as-default-member
+    await i18n.changeLanguage(saved);
+  }
+}
+
+/** Switch UI language, remember it, and make sure its script font is loaded. */
 export async function setLanguage(code: LanguageCode): Promise<void> {
+  AsyncStorage.setItem(LANG_KEY, code).catch(() => {});
   await loadScriptFonts(languageInfo(code).script);
   // eslint-disable-next-line import/no-named-as-default-member
   await i18n.changeLanguage(code);

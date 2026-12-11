@@ -21,7 +21,14 @@ cp backend/.env.example backend/.env
 cp app/.env.example app/.env
 ```
 
-**2. Backend** (terminal 1):
+**2. Database** (one time, and whenever `supabase/migrations` changes). Needs `DATABASE_URL` in `backend/.env` (Supabase → Connect → Session pooler):
+
+```bash
+supabase db push --db-url "$(grep '^DATABASE_URL=' backend/.env | cut -d= -f2-)"
+cd backend && uv run python -m app.db seed     # restore demo data (also: POST /dev/reset)
+```
+
+**3. Backend** (terminal 1):
 
 ```bash
 cd backend
@@ -31,7 +38,7 @@ uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 Check it: <http://localhost:8000/health>. API docs: <http://localhost:8000/docs>.
 
-**3. App** (terminal 2):
+**4. App** (terminal 2):
 
 ```bash
 cd app
@@ -56,8 +63,31 @@ Hackathon rules allow sandboxed integrations if they are clearly labelled. Every
 
 | What | How it is simulated | Switch |
 |---|---|---|
-| Phone OTP | Demo OTP `123456` accepted | `DEMO_OTP=true` (backend) |
-| Payments, tips, advances, payouts | Razorpay test mode, with an in-app mock fallback | _Phase 3_ |
+| Phone OTP | No SMS is sent; the backend accepts demo code `123456` (still rate-limited, 5 tries) | `DEMO_OTP=true` (backend) |
+| Ticket payments | `POST /bookings/{id}/pay/mock` marks the payment paid; Razorpay test mode arrives in Phase 3 | always TEST MODE |
+| Refunds | Cancelling a show or a ticket marks payments `refunded`; no money moves | always TEST MODE |
+| Demo data | Fictional troupes, venues, people and phone numbers (`+91 90000 00xxx`); `POST /dev/reset` restores them | `DEMO_MODE=true` (backend) |
+
+## Demo accounts (TEST MODE)
+
+Sign in with any of these and code `123456` (they're also listed as chips on the sign-in screen):
+
+| Phone | Who |
+|---|---|
+| 90000 00101 | Demo tourist (customer) |
+| 90000 00001 | Rajan Gurukkal, Mazhavil Kalari Sangham, Munnar (artist; the demo artist) |
+| 90000 00201 | Anita Joseph, Hillview Public School (organiser with the Republic Day request) |
+| 90000 00202 | Rohan Mathew, Tea Valley Resorts (organiser with the unpaid balance) |
+| 90000 00301–305 | Guides (Munnar, Kochi, Udupi, Mysuru) |
+| 90000 00401 | Anjali, Kala Mitra helper |
+
+Any other Indian mobile number also works and creates a new customer account.
+
+## Architecture notes
+
+- **Auth**: phone + OTP handled by the backend, which issues its own signed session token (`APP_JWT_SECRET`). Supabase is used for Postgres (+ PostGIS) and, later, Storage.
+- **Security**: every table has row-level security on with no public policies, so the anon key in the APK can't read data. The app talks only to the FastAPI backend.
+- **API docs**: run the backend and open <http://localhost:8000/docs>.
 
 ## Secrets
 

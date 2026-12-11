@@ -9,7 +9,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SplashOverlay } from '@/components/splash-overlay';
 import { ToastProvider } from '@/components/ui';
-import { currentLanguage } from '@/i18n';
+import { currentLanguage, restoreLanguage } from '@/i18n';
+import { useAuth } from '@/lib/auth';
 import { coreFonts, loadAllScriptFontsInBackground, loadScriptFonts } from '@/lib/fonts';
 import { languageInfo } from '@/lib/languages';
 import { queryClient } from '@/lib/query';
@@ -23,8 +24,11 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (!ready) return;
-    // The user's own script first (behind the splash), the rest in the background.
-    loadScriptFonts(languageInfo(currentLanguage()).script).finally(() => {
+    // Behind the splash: saved session, saved language, then the user's own script font.
+    (async () => {
+      await Promise.all([useAuth.getState().hydrate(), restoreLanguage()]);
+      await loadScriptFonts(languageInfo(currentLanguage()).script);
+    })().finally(() => {
       SplashScreen.hideAsync();
       loadAllScriptFontsInBackground();
     });

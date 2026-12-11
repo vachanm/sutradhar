@@ -1,13 +1,25 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import health
+from app.api import art_forms, auth, bookings, dev, guides, health, shows, tickets, venues
 from app.core.config import get_settings
+from app.core.db import close_pool, open_pool
+from app.core.errors import install_error_handlers
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    await open_pool()
+    yield
+    await close_pool()
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
-    app = FastAPI(title="Sutradhar API", version=settings.version)
+    app = FastAPI(title="Sutradhar API", version=settings.version, lifespan=lifespan)
     # Native apps don't need CORS; this is for Expo web during development.
     app.add_middleware(
         CORSMiddleware,
@@ -15,7 +27,9 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    app.include_router(health.router)
+    install_error_handlers(app)
+    for r in (health, auth, art_forms, shows, venues, bookings, tickets, guides, dev):
+        app.include_router(r.router)
     return app
 
 
