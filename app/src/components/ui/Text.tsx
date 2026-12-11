@@ -4,7 +4,6 @@ import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
 import { fontFamilyFor, useLoadedScripts, type FontRole, type FontWeight } from '@/lib/fonts';
 import { detectScript } from '@/lib/script';
 import { colors, type ColorToken } from '@/lib/theme';
-import { useUIMode } from '@/lib/ui-mode';
 
 export type TextVariant =
   | 'display'
@@ -31,12 +30,9 @@ const SCALE: Record<TextVariant, { size: number; role: FontRole; weight: FontWei
   number: { size: 34, role: 'display', weight: 'bold' },
 };
 
-/** Sizes for a variant in the current mode (artist mode is one step larger). */
+/** Size for a variant. Artist and customer sides share one type scale (team decision, 11 Dec). */
 export function useTypeSize(variant: TextVariant): number {
-  const mode = useUIMode();
-  const base = SCALE[variant].size;
-  if (mode !== 'artist') return base;
-  return base + (variant === 'eyebrow' ? 1 : 2);
+  return SCALE[variant].size;
 }
 
 export type TextProps = RNTextProps & {

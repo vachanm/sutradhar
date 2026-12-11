@@ -162,7 +162,7 @@ Rules: body text ≥ 4.5:1 contrast. Dark text on turmeric. Never rely on colour
 - UI / body: **DM Sans** (400/500/700).
 - Indic scripts: **Noto Sans** Devanagari, Bengali, Gurmukhi, Gujarati, Oriya, Tamil, Telugu, Kannada, Malayalam (DM Sans has no Indic glyphs). The `Text` component picks the font from the script actually in the string (so code-mixed text works); the user's script loads before the splash hides and the rest load in the background.
 - Load via `@expo-google-fonts/*`.
-- Scale (sp): 34 display / 26 h1 / 20 h2 / 17 body / 15 caption. Artist mode uses one step larger (body 19). Respect system font scaling.
+- Scale (sp): 34 display / 26 h1 / 20 h2 / 17 body / 15 caption, the same on artist and customer sides (team decision, 11 Dec 2026: no larger type in artist mode; artist mode keeps the bigger 56dp+ touch targets). Respect system font scaling.
 
 ### 7.3 Folk motifs (all original SVG, drawn in code)
 - **Kolam dot grid**: a faint dot-and-loop pattern used as a subtle background texture on hero areas.

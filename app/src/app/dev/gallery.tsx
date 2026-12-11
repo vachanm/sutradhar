@@ -213,7 +213,7 @@ export default function Gallery() {
                 onPress={() => setMode('customer')}
               />
               <Chip
-                label="Artist (larger)"
+                label="Artist (big buttons)"
                 icon="drama-masks"
                 selected={mode === 'artist'}
                 onPress={() => setMode('artist')}
