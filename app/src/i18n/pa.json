@@ -1,0 +1,91 @@
+{
+  "_review": "TODO(team-check): machine-drafted by Claude Code; needs a native speaker review",
+  "common": {
+    "yes": "ਹਾਂ",
+    "no": "ਨਹੀਂ",
+    "undo": "ਵਾਪਸ ਲਓ",
+    "cancel": "ਰੱਦ ਕਰੋ",
+    "close": "ਬੰਦ ਕਰੋ",
+    "seeAll": "ਸਭ ਵੇਖੋ",
+    "book": "ਬੁੱਕ ਕਰੋ",
+    "follow": "ਫ਼ਾਲੋ ਕਰੋ",
+    "retry": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
+    "done": "ਹੋ ਗਿਆ"
+  },
+  "agent": {
+    "talk": "ਸੂਤਰਧਾਰ ਨਾਲ ਗੱਲ ਕਰੋ",
+    "listening": "ਸੁਣ ਰਿਹਾ ਹੈ…",
+    "thinking": "ਸੋਚ ਰਿਹਾ ਹੈ…",
+    "speaking": "ਬੋਲ ਰਿਹਾ ਹੈ…",
+    "tapToStop": "ਰੋਕਣ ਲਈ ਦਬਾਓ",
+    "needsYourOk": "ਤੁਹਾਡੀ ਮਨਜ਼ੂਰੀ ਚਾਹੀਦੀ ਹੈ",
+    "readAloud": "ਪੜ੍ਹ ਕੇ ਸੁਣਾਓ",
+    "stopReading": "ਪੜ੍ਹਨਾ ਬੰਦ ਕਰੋ",
+    "approved": "ਮਨਜ਼ੂਰ",
+    "declined": "ਨਾਮਨਜ਼ੂਰ",
+    "otpAfterYes": "'ਹਾਂ' ਤੋਂ ਬਾਅਦ ਤੁਹਾਨੂੰ OTP ਮਿਲੇਗਾ"
+  },
+  "show": {
+    "seatsLeft": "{{count}} ਸੀਟਾਂ ਬਾਕੀ",
+    "onlyLeft": "ਸਿਰਫ਼ {{count}} ਬਾਕੀ",
+    "ofTotalSold": "{{total}} ਵਿੱਚੋਂ ਵਿਕੀਆਂ",
+    "tonight": "ਅੱਜ ਰਾਤ",
+    "perPerson": "ਪ੍ਰਤੀ ਵਿਅਕਤੀ",
+    "minutes": "{{count}} ਮਿੰਟ",
+    "km": "{{km}} ਕਿ.ਮੀ."
+  },
+  "badge": {
+    "verified": "ਪ੍ਰਮਾਣਿਤ",
+    "deal": "ਆਫ਼ਰ"
+  },
+  "ticket": {
+    "admit": "{{count}} ਲੋਕਾਂ ਦਾ ਦਾਖ਼ਲਾ",
+    "serial": "ਲੜੀ ਨੰਬਰ",
+    "showAtDoor": "ਦਰਵਾਜ਼ੇ 'ਤੇ ਇਹ ਦਿਖਾਓ",
+    "paid": "ਭੁਗਤਾਨ ਹੋਇਆ"
+  },
+  "price": {
+    "total": "ਕੁੱਲ",
+    "whereMoneyGoes": "ਤੁਹਾਡੇ {{amount}} ਕਿੱਥੇ ਜਾਂਦੇ ਹਨ",
+    "artists": "ਕਲਾਕਾਰ",
+    "villageFund": "ਪਿੰਡ ਫ਼ੰਡ",
+    "platform": "ਸੂਤਰਧਾਰ"
+  },
+  "scanner": {
+    "allowCamera": "ਕੈਮਰੇ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ",
+    "cameraNeeded": "ਟਿਕਟ ਸਕੈਨ ਕਰਨ ਲਈ ਕੈਮਰਾ ਚਾਹੀਦਾ ਹੈ",
+    "pointAtQr": "ਟਿਕਟ ਦੇ QR ਵੱਲ ਕੈਮਰਾ ਕਰੋ",
+    "valid": "ਦਾਖ਼ਲਾ ਹੋ ਗਿਆ",
+    "invalid": "ਇਹ ਟਿਕਟ ਸਹੀ ਨਹੀਂ ਹੈ",
+    "used": "ਪਹਿਲਾਂ ਹੀ ਦਾਖ਼ਲਾ ਹੋ ਚੁੱਕਾ"
+  },
+  "story": {
+    "storyMode": "ਕਹਾਣੀ ਮੋਡ",
+    "sections": "ਹਿੱਸੇ",
+    "transcript": "ਲਿਖਤ",
+    "hideTranscript": "ਲਿਖਤ ਲੁਕਾਓ",
+    "play": "ਚਲਾਓ",
+    "pause": "ਰੋਕੋ",
+    "previous": "ਪਿਛਲਾ",
+    "next": "ਅਗਲਾ"
+  },
+  "offline": {
+    "willSend": "ਆਨਲਾਈਨ ਹੋਣ 'ਤੇ ਭੇਜਾਂਗੇ"
+  },
+  "language": {
+    "choose": "ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ"
+  },
+  "guide": {
+    "perHour": "/ ਘੰਟਾ",
+    "speaks": "ਬੋਲੀਆਂ ਜਾਂਦੀਆਂ ਭਾਸ਼ਾਵਾਂ"
+  },
+  "empty": {
+    "title": "ਇੱਥੇ ਹਾਲੇ ਕੁਝ ਨਹੀਂ ਹੈ",
+    "body": "ਜਲਦੀ ਫਿਰ ਵੇਖੋ।"
+  },
+  "undo": {
+    "published": "ਪ੍ਰਕਾਸ਼ਿਤ ਹੋਇਆ",
+    "cancelled": "ਰੱਦ ਹੋਇਆ",
+    "undone": "ਵਾਪਸ ਲਿਆ"
+  }
+}

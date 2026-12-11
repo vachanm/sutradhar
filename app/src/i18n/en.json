@@ -1,0 +1,91 @@
+{
+  "common": {
+    "yes": "Yes",
+    "no": "No",
+    "undo": "Undo",
+    "cancel": "Cancel",
+    "close": "Close",
+    "seeAll": "See all",
+    "book": "Book",
+    "follow": "Follow",
+    "retry": "Try again",
+    "done": "Done"
+  },
+  "agent": {
+    "talk": "Talk to Sutradhar",
+    "listening": "Listening…",
+    "thinking": "Thinking…",
+    "speaking": "Speaking…",
+    "tapToStop": "Tap to stop",
+    "needsYourOk": "Needs your OK",
+    "readAloud": "Read aloud",
+    "stopReading": "Stop reading",
+    "approved": "Approved",
+    "declined": "Declined",
+    "otpAfterYes": "You will get an OTP after Yes"
+  },
+  "show": {
+    "seatsLeft_one": "{{count}} seat left",
+    "seatsLeft_other": "{{count}} seats left",
+    "onlyLeft": "Only {{count}} left",
+    "ofTotalSold": "of {{total}} sold",
+    "tonight": "Tonight",
+    "perPerson": "per person",
+    "minutes": "{{count}} min",
+    "km": "{{km}} km"
+  },
+  "badge": {
+    "verified": "Verified",
+    "deal": "Deal"
+  },
+  "ticket": {
+    "admit": "Admit {{count}}",
+    "serial": "Serial no.",
+    "showAtDoor": "Show this at the door",
+    "paid": "Paid"
+  },
+  "price": {
+    "total": "Total",
+    "whereMoneyGoes": "Where your {{amount}} goes",
+    "artists": "Artists",
+    "villageFund": "Village fund",
+    "platform": "Sutradhar"
+  },
+  "scanner": {
+    "allowCamera": "Allow camera",
+    "cameraNeeded": "The camera is needed to scan tickets",
+    "pointAtQr": "Point at the ticket QR",
+    "valid": "Checked in",
+    "invalid": "Not a valid ticket",
+    "used": "Already checked in"
+  },
+  "story": {
+    "storyMode": "Story mode",
+    "sections": "Sections",
+    "transcript": "Transcript",
+    "hideTranscript": "Hide transcript",
+    "play": "Play",
+    "pause": "Pause",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "offline": {
+    "willSend": "Will send when online"
+  },
+  "language": {
+    "choose": "Choose your language"
+  },
+  "guide": {
+    "perHour": "/ hour",
+    "speaks": "Speaks"
+  },
+  "empty": {
+    "title": "Nothing here yet",
+    "body": "Check back soon."
+  },
+  "undo": {
+    "published": "Published",
+    "cancelled": "Cancelled",
+    "undone": "Undone"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "_review": "TODO(team-check): machine-drafted by Claude Code; needs a native speaker review",
+  "common": {
+    "yes": "ಹೌದು",
+    "no": "ಬೇಡ",
+    "undo": "ಹಿಂಪಡೆಯಿರಿ",
+    "cancel": "ರದ್ದುಮಾಡಿ",
+    "close": "ಮುಚ್ಚಿ",
+    "seeAll": "ಎಲ್ಲಾ ನೋಡಿ",
+    "book": "ಬುಕ್ ಮಾಡಿ",
+    "follow": "ಫಾಲೋ ಮಾಡಿ",
+    "retry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+    "done": "ಆಯಿತು"
+  },
+  "agent": {
+    "talk": "ಸೂತ್ರಧಾರನೊಂದಿಗೆ ಮಾತನಾಡಿ",
+    "listening": "ಕೇಳುತ್ತಿದೆ…",
+    "thinking": "ಯೋಚಿಸುತ್ತಿದೆ…",
+    "speaking": "ಮಾತನಾಡುತ್ತಿದೆ…",
+    "tapToStop": "ನಿಲ್ಲಿಸಲು ಒತ್ತಿ",
+    "needsYourOk": "ನಿಮ್ಮ ಒಪ್ಪಿಗೆ ಬೇಕು",
+    "readAloud": "ಜೋರಾಗಿ ಓದಿ",
+    "stopReading": "ಓದುವುದನ್ನು ನಿಲ್ಲಿಸಿ",
+    "approved": "ಒಪ್ಪಲಾಗಿದೆ",
+    "declined": "ನಿರಾಕರಿಸಲಾಗಿದೆ",
+    "otpAfterYes": "'ಹೌದು' ನಂತರ ನಿಮಗೆ OTP ಬರುತ್ತದೆ"
+  },
+  "show": {
+    "seatsLeft": "{{count}} ಸೀಟುಗಳು ಬಾಕಿ",
+    "onlyLeft": "ಕೇವಲ {{count}} ಬಾಕಿ",
+    "ofTotalSold": "{{total}}ರಲ್ಲಿ ಮಾರಾಟವಾದವು",
+    "tonight": "ಇಂದು ರಾತ್ರಿ",
+    "perPerson": "ಒಬ್ಬರಿಗೆ",
+    "minutes": "{{count}} ನಿಮಿಷ",
+    "km": "{{km}} ಕಿ.ಮೀ"
+  },
+  "badge": {
+    "verified": "ಪರಿಶೀಲಿತ",
+    "deal": "ಆಫರ್"
+  },
+  "ticket": {
+    "admit": "{{count}} ಜನರಿಗೆ ಪ್ರವೇಶ",
+    "serial": "ಕ್ರಮ ಸಂಖ್ಯೆ",
+    "showAtDoor": "ಬಾಗಿಲಲ್ಲಿ ಇದನ್ನು ತೋರಿಸಿ",
+    "paid": "ಪಾವತಿಯಾಗಿದೆ"
+  },
+  "price": {
+    "total": "ಒಟ್ಟು",
+    "whereMoneyGoes": "ನಿಮ್ಮ {{amount}} ಎಲ್ಲಿಗೆ ಹೋಗುತ್ತದೆ",
+    "artists": "ಕಲಾವಿದರು",
+    "villageFund": "ಗ್ರಾಮ ನಿಧಿ",
+    "platform": "ಸೂತ್ರಧಾರ್"
+  },
+  "scanner": {
+    "allowCamera": "ಕ್ಯಾಮೆರಾ ಅನುಮತಿಸಿ",
+    "cameraNeeded": "ಟಿಕೆಟ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಲು ಕ್ಯಾಮೆರಾ ಬೇಕು",
+    "pointAtQr": "ಟಿಕೆಟ್‌ನ QR ಕಡೆಗೆ ಹಿಡಿಯಿರಿ",
+    "valid": "ಪ್ರವೇಶ ಸರಿಯಾಗಿದೆ",
+    "invalid": "ಈ ಟಿಕೆಟ್ ಸರಿಯಿಲ್ಲ",
+    "used": "ಈಗಾಗಲೇ ಪ್ರವೇಶಿಸಿದ್ದಾರೆ"
+  },
+  "story": {
+    "storyMode": "ಕಥೆ ಮೋಡ್",
+    "sections": "ಭಾಗಗಳು",
+    "transcript": "ಬರಹ",
+    "hideTranscript": "ಬರಹ ಮರೆಮಾಡಿ",
+    "play": "ಕೇಳಿ",
+    "pause": "ನಿಲ್ಲಿಸಿ",
+    "previous": "ಹಿಂದಿನದು",
+    "next": "ಮುಂದಿನದು"
+  },
+  "offline": {
+    "willSend": "ಆನ್‌ಲೈನ್ ಆದಾಗ ಕಳುಹಿಸುತ್ತೇವೆ"
+  },
+  "language": {
+    "choose": "ನಿಮ್ಮ ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ"
+  },
+  "guide": {
+    "perHour": "/ ಗಂಟೆ",
+    "speaks": "ಮಾತನಾಡುವ ಭಾಷೆಗಳು"
+  },
+  "empty": {
+    "title": "ಇಲ್ಲಿ ಇನ್ನೂ ಏನೂ ಇಲ್ಲ",
+    "body": "ಶೀಘ್ರದಲ್ಲೇ ಮತ್ತೆ ನೋಡಿ."
+  },
+  "undo": {
+    "published": "ಪ್ರಕಟಿಸಲಾಗಿದೆ",
+    "cancelled": "ರದ್ದುಮಾಡಲಾಗಿದೆ",
+    "undone": "ಹಿಂಪಡೆಯಲಾಗಿದೆ"
+  }
+}

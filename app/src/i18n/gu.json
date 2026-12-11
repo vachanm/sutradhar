@@ -1,0 +1,91 @@
+{
+  "_review": "TODO(team-check): machine-drafted by Claude Code; needs a native speaker review",
+  "common": {
+    "yes": "હા",
+    "no": "ના",
+    "undo": "પાછું લો",
+    "cancel": "રદ કરો",
+    "close": "બંધ કરો",
+    "seeAll": "બધું જુઓ",
+    "book": "બુક કરો",
+    "follow": "ફોલો કરો",
+    "retry": "ફરી પ્રયાસ કરો",
+    "done": "થઈ ગયું"
+  },
+  "agent": {
+    "talk": "સૂત્રધાર સાથે વાત કરો",
+    "listening": "સાંભળી રહ્યું છે…",
+    "thinking": "વિચારી રહ્યું છે…",
+    "speaking": "બોલી રહ્યું છે…",
+    "tapToStop": "રોકવા માટે દબાવો",
+    "needsYourOk": "તમારી મંજૂરી જોઈએ",
+    "readAloud": "મોટેથી વાંચો",
+    "stopReading": "વાંચવાનું બંધ કરો",
+    "approved": "મંજૂર",
+    "declined": "નામંજૂર",
+    "otpAfterYes": "'હા' પછી તમને OTP મળશે"
+  },
+  "show": {
+    "seatsLeft": "{{count}} બેઠકો બાકી",
+    "onlyLeft": "ફક્ત {{count}} બાકી",
+    "ofTotalSold": "{{total}}માંથી વેચાઈ",
+    "tonight": "આજે રાત્રે",
+    "perPerson": "વ્યક્તિ દીઠ",
+    "minutes": "{{count}} મિનિટ",
+    "km": "{{km}} કિમી"
+  },
+  "badge": {
+    "verified": "ચકાસાયેલ",
+    "deal": "ઑફર"
+  },
+  "ticket": {
+    "admit": "{{count}} લોકોને પ્રવેશ",
+    "serial": "ક્રમ નંબર",
+    "showAtDoor": "દરવાજે આ બતાવો",
+    "paid": "ચૂકવેલ"
+  },
+  "price": {
+    "total": "કુલ",
+    "whereMoneyGoes": "તમારા {{amount}} ક્યાં જાય છે",
+    "artists": "કલાકારો",
+    "villageFund": "ગામ ભંડોળ",
+    "platform": "સૂત્રધાર"
+  },
+  "scanner": {
+    "allowCamera": "કૅમેરાની મંજૂરી આપો",
+    "cameraNeeded": "ટિકિટ સ્કૅન કરવા કૅમેરા જોઈએ",
+    "pointAtQr": "ટિકિટના QR તરફ કૅમેરા રાખો",
+    "valid": "પ્રવેશ થયો",
+    "invalid": "આ ટિકિટ માન્ય નથી",
+    "used": "પહેલેથી પ્રવેશ થયો છે"
+  },
+  "story": {
+    "storyMode": "વાર્તા મોડ",
+    "sections": "ભાગો",
+    "transcript": "લખાણ",
+    "hideTranscript": "લખાણ છુપાવો",
+    "play": "વગાડો",
+    "pause": "રોકો",
+    "previous": "પાછલું",
+    "next": "આગળનું"
+  },
+  "offline": {
+    "willSend": "ઑનલાઇન થશે ત્યારે મોકલીશું"
+  },
+  "language": {
+    "choose": "તમારી ભાષા પસંદ કરો"
+  },
+  "guide": {
+    "perHour": "/ કલાક",
+    "speaks": "બોલાતી ભાષાઓ"
+  },
+  "empty": {
+    "title": "અહીં હજી કંઈ નથી",
+    "body": "થોડી વારમાં ફરી જુઓ."
+  },
+  "undo": {
+    "published": "પ્રકાશિત થયું",
+    "cancelled": "રદ થયું",
+    "undone": "પાછું લીધું"
+  }
+}

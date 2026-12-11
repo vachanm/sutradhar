@@ -1,0 +1,91 @@
+{
+  "_review": "TODO(team-check): machine-drafted by Claude Code; needs a native speaker review",
+  "common": {
+    "yes": "അതെ",
+    "no": "വേണ്ട",
+    "undo": "തിരികെ എടുക്കുക",
+    "cancel": "റദ്ദാക്കുക",
+    "close": "അടയ്ക്കുക",
+    "seeAll": "എല്ലാം കാണുക",
+    "book": "ബുക്ക് ചെയ്യുക",
+    "follow": "ഫോളോ ചെയ്യുക",
+    "retry": "വീണ്ടും ശ്രമിക്കുക",
+    "done": "കഴിഞ്ഞു"
+  },
+  "agent": {
+    "talk": "സൂത്രധാരനോട് സംസാരിക്കൂ",
+    "listening": "കേൾക്കുന്നു…",
+    "thinking": "ആലോചിക്കുന്നു…",
+    "speaking": "സംസാരിക്കുന്നു…",
+    "tapToStop": "നിർത്താൻ തൊടുക",
+    "needsYourOk": "നിങ്ങളുടെ അനുമതി വേണം",
+    "readAloud": "ഉറക്കെ വായിക്കുക",
+    "stopReading": "വായന നിർത്തുക",
+    "approved": "അനുവദിച്ചു",
+    "declined": "വേണ്ടെന്നു വച്ചു",
+    "otpAfterYes": "'അതെ' പറഞ്ഞാൽ OTP വരും"
+  },
+  "show": {
+    "seatsLeft": "{{count}} സീറ്റ് ബാക്കി",
+    "onlyLeft": "{{count}} എണ്ണം മാത്രം ബാക്കി",
+    "ofTotalSold": "{{total}}-ൽ വിറ്റത്",
+    "tonight": "ഇന്ന് രാത്രി",
+    "perPerson": "ഒരാൾക്ക്",
+    "minutes": "{{count}} മിനിറ്റ്",
+    "km": "{{km}} കി.മീ"
+  },
+  "badge": {
+    "verified": "പരിശോധിച്ചത്",
+    "deal": "ഓഫർ"
+  },
+  "ticket": {
+    "admit": "{{count}} പേർക്ക് പ്രവേശനം",
+    "serial": "ക്രമ നമ്പർ",
+    "showAtDoor": "വാതിൽക്കൽ ഇത് കാണിക്കുക",
+    "paid": "പണം അടച്ചു"
+  },
+  "price": {
+    "total": "ആകെ",
+    "whereMoneyGoes": "നിങ്ങളുടെ {{amount}} എവിടേക്ക് പോകുന്നു",
+    "artists": "കലാകാരന്മാർ",
+    "villageFund": "ഗ്രാമ നിധി",
+    "platform": "സൂത്രധാർ"
+  },
+  "scanner": {
+    "allowCamera": "ക്യാമറ അനുവദിക്കുക",
+    "cameraNeeded": "ടിക്കറ്റ് സ്കാൻ ചെയ്യാൻ ക്യാമറ വേണം",
+    "pointAtQr": "ടിക്കറ്റിലെ QR-ലേക്ക് ക്യാമറ പിടിക്കുക",
+    "valid": "പ്രവേശിച്ചു",
+    "invalid": "ഈ ടിക്കറ്റ് ശരിയല്ല",
+    "used": "നേരത്തെ പ്രവേശിച്ചു"
+  },
+  "story": {
+    "storyMode": "കഥ മോഡ്",
+    "sections": "ഭാഗങ്ങൾ",
+    "transcript": "എഴുത്ത്",
+    "hideTranscript": "എഴുത്ത് മറയ്ക്കുക",
+    "play": "കേൾക്കുക",
+    "pause": "നിർത്തുക",
+    "previous": "മുമ്പത്തേത്",
+    "next": "അടുത്തത്"
+  },
+  "offline": {
+    "willSend": "ഓൺലൈൻ ആകുമ്പോൾ അയയ്ക്കും"
+  },
+  "language": {
+    "choose": "നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കുക"
+  },
+  "guide": {
+    "perHour": "/ മണിക്കൂർ",
+    "speaks": "സംസാരിക്കുന്ന ഭാഷകൾ"
+  },
+  "empty": {
+    "title": "ഇവിടെ ഇപ്പോൾ ഒന്നുമില്ല",
+    "body": "ഉടൻ വീണ്ടും നോക്കൂ."
+  },
+  "undo": {
+    "published": "പ്രസിദ്ധീകരിച്ചു",
+    "cancelled": "റദ്ദാക്കി",
+    "undone": "തിരികെ എടുത്തു"
+  }
+}

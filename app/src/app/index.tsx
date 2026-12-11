@@ -1,85 +1,96 @@
 import { useQuery } from '@tanstack/react-query';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { KolamPattern, Lamp, TempleBorder } from '@/components/motifs';
+import { Button, Card, Icon, Text } from '@/components/ui';
 import { apiGet, type Health } from '@/lib/api';
 import { config } from '@/lib/config';
+import { haptic } from '@/lib/haptics';
 import { isSupabaseConfigured } from '@/lib/supabase';
-import { colors, radius, spacing } from '@/lib/theme';
+import { colors, radius, spacing, type ColorToken } from '@/lib/theme';
 
-/** Phase 0 placeholder home: brand + a live connection check to the backend. */
+/** Placeholder home (real Home arrives in Phase 3). Long-press the title for the Design Gallery. */
 export default function Home() {
   const health = useQuery({
     queryKey: ['health'],
     queryFn: () => apiGet<Health>('/health'),
     retry: 0,
   });
-  const check = health.isFetching
-    ? ({ state: 'checking' } as const)
-    : health.data
-      ? ({ state: 'ok', health: health.data } as const)
-      : ({ state: 'error' } as const);
+  const checking = health.isFetching;
+  const h = health.data;
 
-  const supabaseLabel =
-    check.state === 'ok'
-      ? {
-          ok: 'Connected',
-          not_configured: 'Keys missing',
-          unreachable: 'Unreachable',
-          invalid_key: 'Wrong key',
-        }[check.health.supabase]
-      : '—';
+  const supabase = h
+    ? {
+        ok: 'Connected',
+        not_configured: 'Keys missing',
+        unreachable: 'Unreachable',
+        invalid_key: 'Wrong key',
+      }[h.supabase]
+    : '—';
 
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.hero}>
-          <Text style={styles.eyebrow}>FOLK SHOWS · LOCAL GUIDES</Text>
-          <Text style={styles.title}>Sutradhar</Text>
-          <View style={styles.rule} />
-          <Text style={styles.lede}>
+          <KolamPattern color={colors.turmeric} opacity={0.12} size={30} />
+          <View style={styles.heroRow}>
+            <View style={{ flex: 1, gap: spacing.xs }}>
+              <Text variant="eyebrow" color="turmeric">
+                Folk shows · Local guides
+              </Text>
+              <Pressable
+                onLongPress={() => {
+                  haptic.confirm();
+                  router.push('/dev/gallery');
+                }}
+                delayLongPress={600}
+                accessibilityHint="Long-press to open the design gallery">
+                <Text variant="display" color="paper">
+                  Sutradhar
+                </Text>
+              </Pressable>
+            </View>
+            <Lamp size={76} />
+          </View>
+          <TempleBorder color={colors.brass} height={12} />
+          <Text variant="body" color="onDark">
             The one who runs the show. Find tonight&apos;s folk performances near you.
           </Text>
         </View>
 
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Connection check</Text>
+        <Card>
+          <Text variant="h2" style={{ marginBottom: spacing.xs }}>
+            Connection check
+          </Text>
           <Row
             label="Backend"
-            value={
-              check.state === 'checking'
-                ? 'Checking…'
-                : check.state === 'ok'
-                  ? `OK · v${check.health.version}`
-                  : 'Not reachable'
-            }
-            tone={check.state === 'ok' ? 'good' : check.state === 'error' ? 'bad' : 'neutral'}
+            value={checking ? 'Checking…' : h ? `OK · v${h.version}` : 'Not reachable'}
+            tone={checking ? 'neutral' : h ? 'good' : 'bad'}
           />
           <Row
             label="Supabase (server)"
-            value={supabaseLabel}
-            tone={
-              check.state === 'ok' && check.health.supabase === 'ok'
-                ? 'good'
-                : check.state === 'ok'
-                  ? 'bad'
-                  : 'neutral'
-            }
+            value={supabase}
+            tone={checking || !h ? 'neutral' : h.supabase === 'ok' ? 'good' : 'bad'}
           />
           <Row
             label="Supabase (app)"
             value={isSupabaseConfigured ? 'Keys set' : 'Keys missing'}
             tone={isSupabaseConfigured ? 'good' : 'bad'}
           />
-          <Text style={styles.caption}>{config.apiUrl}</Text>
-
-          <Pressable
+          <Text variant="caption" color="muted" style={{ marginTop: spacing.xs }}>
+            {config.apiUrl}
+          </Text>
+          <Button
+            label="Check again"
+            icon="refresh"
+            fullWidth
+            loading={checking}
             onPress={() => health.refetch()}
-            style={({ pressed }) => [styles.button, pressed && { opacity: 0.85 }]}
-            accessibilityRole="button">
-            <Text style={styles.buttonText}>↻ Check again</Text>
-          </Pressable>
-        </View>
+            style={{ marginTop: spacing.md }}
+          />
+        </Card>
       </ScrollView>
     </SafeAreaView>
   );
@@ -94,15 +105,20 @@ function Row({
   value: string;
   tone: 'good' | 'bad' | 'neutral';
 }) {
-  const color = tone === 'good' ? colors.success : tone === 'bad' ? colors.error : colors.muted;
-  const mark = tone === 'good' ? '✓ ' : tone === 'bad' ? '✕ ' : '';
+  const color: ColorToken = tone === 'good' ? 'success' : tone === 'bad' ? 'error' : 'muted';
   return (
     <View style={styles.row}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      <Text style={[styles.rowValue, { color }]}>
-        {mark}
-        {value}
+      <Text variant="body" color="body">
+        {label}
       </Text>
+      <View style={styles.value}>
+        {tone !== 'neutral' && (
+          <Icon name={tone === 'good' ? 'check-circle' : 'close-circle'} size={18} color={color} />
+        )}
+        <Text variant="bodyStrong" color={color}>
+          {value}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -114,33 +130,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ink,
     borderRadius: radius.lg,
     padding: spacing.lg,
-    paddingVertical: spacing.xl,
-    gap: spacing.sm,
+    gap: spacing.md,
+    overflow: 'hidden',
   },
-  eyebrow: { color: colors.turmeric, fontSize: 13, fontWeight: '700', letterSpacing: 1.5 },
-  title: { color: colors.paper, fontSize: 40, fontWeight: '700', fontFamily: 'serif' },
-  rule: { height: 2, width: 56, backgroundColor: colors.brass, marginVertical: spacing.xs },
-  lede: { color: colors.onDark, fontSize: 17, lineHeight: 24 },
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    padding: spacing.md,
-    gap: spacing.sm,
-  },
-  cardTitle: { color: colors.ink, fontSize: 20, fontWeight: '700', marginBottom: spacing.xs },
-  row: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: spacing.xs },
-  rowLabel: { color: colors.body, fontSize: 17 },
-  rowValue: { fontSize: 17, fontWeight: '700' },
-  caption: { color: colors.muted, fontSize: 15 },
-  button: {
-    marginTop: spacing.sm,
-    minHeight: 56,
-    borderRadius: radius.md,
-    backgroundColor: colors.vermilion,
+  heroRow: { flexDirection: 'row', alignItems: 'center' },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    justifyContent: 'center',
+    paddingVertical: spacing.xs,
   },
-  buttonText: { color: colors.paper, fontSize: 17, fontWeight: '700' },
+  value: { flexDirection: 'row', alignItems: 'center', gap: 4 },
 });

@@ -1,0 +1,91 @@
+{
+  "_review": "TODO(team-check): machine-drafted by Claude Code; needs a native speaker review",
+  "common": {
+    "yes": "ହଁ",
+    "no": "ନା",
+    "undo": "ଫେରାଇ ନିଅନ୍ତୁ",
+    "cancel": "ବାତିଲ କରନ୍ତୁ",
+    "close": "ବନ୍ଦ କରନ୍ତୁ",
+    "seeAll": "ସବୁ ଦେଖନ୍ତୁ",
+    "book": "ବୁକ୍ କରନ୍ତୁ",
+    "follow": "ଫଲୋ କରନ୍ତୁ",
+    "retry": "ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ",
+    "done": "ହୋଇଗଲା"
+  },
+  "agent": {
+    "talk": "ସୂତ୍ରଧର ସହ କଥା ହୁଅନ୍ତୁ",
+    "listening": "ଶୁଣୁଛି…",
+    "thinking": "ଭାବୁଛି…",
+    "speaking": "କହୁଛି…",
+    "tapToStop": "ବନ୍ଦ କରିବାକୁ ଦବାନ୍ତୁ",
+    "needsYourOk": "ଆପଣଙ୍କ ସମ୍ମତି ଦରକାର",
+    "readAloud": "ପଢ଼ି ଶୁଣାନ୍ତୁ",
+    "stopReading": "ପଢ଼ିବା ବନ୍ଦ କରନ୍ତୁ",
+    "approved": "ଅନୁମୋଦିତ",
+    "declined": "ପ୍ରତ୍ୟାଖ୍ୟାତ",
+    "otpAfterYes": "'ହଁ' ପରେ ଆପଣ OTP ପାଇବେ"
+  },
+  "show": {
+    "seatsLeft": "{{count}}ଟି ସିଟ୍ ବାକି",
+    "onlyLeft": "କେବଳ {{count}}ଟି ବାକି",
+    "ofTotalSold": "{{total}}ରୁ ବିକ୍ରି",
+    "tonight": "ଆଜି ରାତିରେ",
+    "perPerson": "ଜଣ ପିଛା",
+    "minutes": "{{count}} ମିନିଟ୍",
+    "km": "{{km}} କି.ମି."
+  },
+  "badge": {
+    "verified": "ଯାଞ୍ଚ ହୋଇଛି",
+    "deal": "ଅଫର୍"
+  },
+  "ticket": {
+    "admit": "{{count}} ଜଣଙ୍କ ପ୍ରବେଶ",
+    "serial": "କ୍ରମିକ ସଂଖ୍ୟା",
+    "showAtDoor": "ଦ୍ୱାରରେ ଏହା ଦେଖାନ୍ତୁ",
+    "paid": "ପଇଠ ହୋଇଛି"
+  },
+  "price": {
+    "total": "ମୋଟ",
+    "whereMoneyGoes": "ଆପଣଙ୍କ {{amount}} କେଉଁଠିକି ଯାଏ",
+    "artists": "କଳାକାର",
+    "villageFund": "ଗ୍ରାମ ପାଣ୍ଠି",
+    "platform": "ସୂତ୍ରଧର"
+  },
+  "scanner": {
+    "allowCamera": "କ୍ୟାମେରା ଅନୁମତି ଦିଅନ୍ତୁ",
+    "cameraNeeded": "ଟିକେଟ୍ ସ୍କାନ୍ ପାଇଁ କ୍ୟାମେରା ଦରକାର",
+    "pointAtQr": "ଟିକେଟ୍ QR ଆଡ଼କୁ ଧରନ୍ତୁ",
+    "valid": "ପ୍ରବେଶ ହେଲା",
+    "invalid": "ଏହି ଟିକେଟ୍ ଠିକ୍ ନୁହେଁ",
+    "used": "ପୂର୍ବରୁ ପ୍ରବେଶ ହୋଇସାରିଛି"
+  },
+  "story": {
+    "storyMode": "କାହାଣୀ ମୋଡ୍",
+    "sections": "ଭାଗ",
+    "transcript": "ଲେଖା",
+    "hideTranscript": "ଲେଖା ଲୁଚାନ୍ତୁ",
+    "play": "ଚଲାନ୍ତୁ",
+    "pause": "ବନ୍ଦ କରନ୍ତୁ",
+    "previous": "ପୂର୍ବ",
+    "next": "ପରବର୍ତ୍ତୀ"
+  },
+  "offline": {
+    "willSend": "ଅନଲାଇନ୍ ହେଲେ ପଠାଯିବ"
+  },
+  "language": {
+    "choose": "ଆପଣଙ୍କ ଭାଷା ବାଛନ୍ତୁ"
+  },
+  "guide": {
+    "perHour": "/ ଘଣ୍ଟା",
+    "speaks": "କହୁଥିବା ଭାଷା"
+  },
+  "empty": {
+    "title": "ଏଠାରେ ଏପର୍ଯ୍ୟନ୍ତ କିଛି ନାହିଁ",
+    "body": "ଶୀଘ୍ର ପୁଣି ଦେଖନ୍ତୁ।"
+  },
+  "undo": {
+    "published": "ପ୍ରକାଶିତ ହେଲା",
+    "cancelled": "ବାତିଲ ହେଲା",
+    "undone": "ଫେରାଇ ନିଆଗଲା"
+  }
+}

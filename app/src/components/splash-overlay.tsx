@@ -24,7 +24,7 @@ export function SplashOverlay() {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    progress.value = withDelay(HOLD_MS, withTiming(1, { duration: reduceMotion ? 1 : FADE_MS }));
+    progress.set(withDelay(HOLD_MS, withTiming(1, { duration: reduceMotion ? 1 : FADE_MS })));
     const t = setTimeout(() => setDone(true), HOLD_MS + FADE_MS + 50);
     return () => clearTimeout(t);
   }, [progress, reduceMotion]);

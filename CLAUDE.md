@@ -45,7 +45,7 @@ We removed WhatsApp, so the app itself must be usable by a 50-year-old troupe le
 1. **Voice first everywhere.** Every artist screen has the 🎤 "Talk to Sutradhar" button. Anything you can do by tapping, you can do by speaking.
 2. **Every screen can be read aloud.** A speaker icon in the header reads the screen's key content in the artist's language (Sarvam TTS, cached).
 3. **Every form can be filled by voice.** Speaking fills the fields; the artist reviews a visual summary and confirms.
-4. **Local language UI**: Malayalam, Kannada, Hindi, English for the prototype (Tamil later). Language chosen on first launch with a spoken greeting. All UI strings through i18n; no hard-coded English in artist screens.
+4. **Local language UI** in 11 languages — English, Hindi, Bengali, Marathi, Tamil, Telugu, Kannada, Malayalam, Gujarati, Punjabi, Odia: exactly the set Sarvam supports end to end (speech-to-text *and* text-to-speech), so every UI language can also be spoken and heard (list in `app/src/lib/languages.ts`). Language chosen on first launch with a spoken greeting. All UI strings through i18n; no hard-coded English in artist screens. Non-English strings are machine-drafted and need native-speaker review (`npm run check:i18n` checks no keys are missing).
 5. **Icons + short words, never text walls.** Every action button has an icon and a 1–3 word label. Numbers shown big.
 6. **Big touch targets**: minimum 56dp height, 16dp spacing. Primary actions full-width at the bottom (thumb zone).
 7. **Confirmations are explicit and large**: a full-width "ಹೌದು / ഹാ / हाँ / Yes" button plus a voice "haan". Destructive or money actions always show a summary card first.
@@ -130,7 +130,7 @@ Keep the LLM behind a small provider interface (`llm.py`) so we can switch with 
 Test tool-calling reliability with both early (Phase 5) and pick the more reliable one.
 
 ### 6.7 Voice pipeline
-`app records (expo-audio, AAC/m4a) → upload → backend converts with ffmpeg to 16kHz mono WAV → Sarvam speech-to-text (saaras:v3; use mode="translate" when an English version is useful for the agent, and also keep the original-language transcript) → agent → reply text in the artist's language → Sarvam text-to-speech (Bulbul) → audio file URL → app plays it`.
+`app records (expo-audio, AAC/m4a) → upload → backend converts with ffmpeg to 16kHz mono WAV → Sarvam speech-to-text (saaras:v4 is current as of Dec 2026 — verify in docs; use mode="translate" when an English version is useful for the agent, and also keep the original-language transcript) → agent → reply text in the artist's language → Sarvam text-to-speech (Bulbul; bulbul:v4-flash is current) → audio file URL → app plays it`.
 - Always verify request/response formats against the live Sarvam docs (the Sarvam docs MCP server is connected — use it) instead of guessing.
 - Cache TTS for repeated phrases (UI read-aloud, common confirmations).
 - Target < 4s from end of speech to start of reply on 4G. Show progress states so waits feel short.
@@ -160,7 +160,7 @@ Rules: body text ≥ 4.5:1 contrast. Dark text on turmeric. Never rely on colour
 ### 7.2 Typography
 - Display / headings: **Fraunces** (600–700).
 - UI / body: **DM Sans** (400/500/700).
-- Indic scripts: **Noto Sans Malayalam**, **Noto Sans Kannada**, **Noto Sans Devanagari** (DM Sans has no Indic glyphs). Pick the font per locale automatically.
+- Indic scripts: **Noto Sans** Devanagari, Bengali, Gurmukhi, Gujarati, Oriya, Tamil, Telugu, Kannada, Malayalam (DM Sans has no Indic glyphs). The `Text` component picks the font from the script actually in the string (so code-mixed text works); the user's script loads before the splash hides and the rest load in the background.
 - Load via `@expo-google-fonts/*`.
 - Scale (sp): 34 display / 26 h1 / 20 h2 / 17 body / 15 caption. Artist mode uses one step larger (body 19). Respect system font scaling.
 
@@ -196,7 +196,7 @@ Use only our own photos (in `/app/assets/photos`: Kalaripayattu fire rings, spar
 ├── app/              Expo (React Native, TypeScript, expo-router) — SDK 58
 │   ├── src/app/      routes: (customer)/..., (artist)/..., onboarding/...  (Expo SDK 58 default location)
 │   ├── src/components/ui, src/features/*, src/lib (api, i18n, theme, storage, offline queue)
-│   ├── src/i18n/{en,ml,kn,hi}.json
+│   ├── src/i18n/{en,hi,bn,mr,ta,te,kn,ml,gu,pa,or}.json
 │   └── assets/{photos,fonts,motifs}
 ├── backend/          Python 3.11+, FastAPI
 │   ├── app/api/      routers: auth, shows, venues, bookings, tickets, guides, requests, contracts, payments, reviews, agent, voice, notifications, helper
@@ -304,7 +304,7 @@ Each phase ends with: it runs on a real Android phone via Expo Go (or dev build)
 ## 14. Status
 - [x] Setup — repo, .gitignore, public GitHub, Sarvam docs MCP (8 Dec 2026). Repo: github.com/vachanm/sutradhar; secret scanning + push protection on. Leftover: Node is v25 (not LTS) — switch to 24 LTS if Expo complains in Phase 0.
 - [x] Phase 0 — Scaffold (11 Dec 2026). Expo SDK 58 (routes in `app/src/app/`), FastAPI on Python 3.13 via uv, Supabase project linked (legacy JWT keys), `/health` verifies Supabase URL + service key. Node 25 works so far. Leftovers: Expo Go shows its own splash, so an in-app overlay mimics ours (real splash appears in the APK); harmless Starlette `httpx2` deprecation warning in tests.
-- [ ] Phase 1 — Design system
+- [x] Phase 1 — Design system (11 Dec 2026). Tokens, script-aware `Text` with lazy Indic fonts, 11 UI languages (Sarvam's full voice set), original SVG motifs, all §7.4 components + motion, hidden Design Gallery (long-press the Home title → `/dev/gallery`). Leftovers: native-speaker review of the 10 non-English string files (`TODO(team-check)`); MicButton/ReadAloud/StoryPlayer are UI-only until Phases 5/8; icon font (~1.3 MB) could be subset in Phase 9; `muted` caption colour is 3.9:1 on paper (captions only, never body text).
 - [ ] Phase 2 — Data + API
 - [ ] Phase 3 — Customer core
 - [ ] Phase 4 — Artist core

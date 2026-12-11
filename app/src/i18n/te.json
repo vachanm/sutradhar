@@ -1,0 +1,91 @@
+{
+  "_review": "TODO(team-check): machine-drafted by Claude Code; needs a native speaker review",
+  "common": {
+    "yes": "అవును",
+    "no": "వద్దు",
+    "undo": "వెనక్కి తీసుకో",
+    "cancel": "రద్దు చేయి",
+    "close": "మూసివేయి",
+    "seeAll": "అన్నీ చూడండి",
+    "book": "బుక్ చేయండి",
+    "follow": "ఫాలో చేయండి",
+    "retry": "మళ్ళీ ప్రయత్నించండి",
+    "done": "అయిపోయింది"
+  },
+  "agent": {
+    "talk": "సూత్రధారితో మాట్లాడండి",
+    "listening": "వింటోంది…",
+    "thinking": "ఆలోచిస్తోంది…",
+    "speaking": "మాట్లాడుతోంది…",
+    "tapToStop": "ఆపడానికి నొక్కండి",
+    "needsYourOk": "మీ అనుమతి కావాలి",
+    "readAloud": "బిగ్గరగా చదవండి",
+    "stopReading": "చదవడం ఆపండి",
+    "approved": "ఆమోదించబడింది",
+    "declined": "తిరస్కరించబడింది",
+    "otpAfterYes": "'అవును' తర్వాత మీకు OTP వస్తుంది"
+  },
+  "show": {
+    "seatsLeft": "{{count}} సీట్లు మిగిలాయి",
+    "onlyLeft": "కేవలం {{count}} మిగిలాయి",
+    "ofTotalSold": "{{total}}లో అమ్ముడైనవి",
+    "tonight": "ఈ రాత్రి",
+    "perPerson": "ఒక్కరికి",
+    "minutes": "{{count}} నిమి",
+    "km": "{{km}} కి.మీ"
+  },
+  "badge": {
+    "verified": "ధృవీకరించబడింది",
+    "deal": "ఆఫర్"
+  },
+  "ticket": {
+    "admit": "{{count}} మందికి ప్రవేశం",
+    "serial": "క్రమ సంఖ్య",
+    "showAtDoor": "గుమ్మం వద్ద ఇది చూపించండి",
+    "paid": "చెల్లించబడింది"
+  },
+  "price": {
+    "total": "మొత్తం",
+    "whereMoneyGoes": "మీ {{amount}} ఎక్కడికి వెళ్తుంది",
+    "artists": "కళాకారులు",
+    "villageFund": "గ్రామ నిధి",
+    "platform": "సూత్రధార్"
+  },
+  "scanner": {
+    "allowCamera": "కెమెరాను అనుమతించండి",
+    "cameraNeeded": "టికెట్ స్కాన్ చేయడానికి కెమెరా కావాలి",
+    "pointAtQr": "టికెట్ QR వైపు పట్టుకోండి",
+    "valid": "ప్రవేశం అయింది",
+    "invalid": "ఇది సరైన టికెట్ కాదు",
+    "used": "ఇప్పటికే ప్రవేశించారు"
+  },
+  "story": {
+    "storyMode": "కథ మోడ్",
+    "sections": "భాగాలు",
+    "transcript": "పాఠ్యం",
+    "hideTranscript": "పాఠ్యం దాచు",
+    "play": "ప్లే",
+    "pause": "ఆపు",
+    "previous": "మునుపటి",
+    "next": "తదుపరి"
+  },
+  "offline": {
+    "willSend": "ఆన్‌లైన్ అయ్యాక పంపుతాం"
+  },
+  "language": {
+    "choose": "మీ భాషను ఎంచుకోండి"
+  },
+  "guide": {
+    "perHour": "/ గంట",
+    "speaks": "మాట్లాడే భాషలు"
+  },
+  "empty": {
+    "title": "ఇక్కడ ఇంకా ఏమీ లేదు",
+    "body": "త్వరలో మళ్ళీ చూడండి."
+  },
+  "undo": {
+    "published": "ప్రచురించబడింది",
+    "cancelled": "రద్దు చేయబడింది",
+    "undone": "వెనక్కి తీసుకోబడింది"
+  }
+}
