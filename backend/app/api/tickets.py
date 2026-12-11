@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
@@ -67,6 +68,44 @@ async def check_in(body: CheckIn, artist: Artist, conn: Conn) -> dict[str, Any]:
             "checked_in_at": ticket["checked_in_at"],
         }
     return out
+
+
+class BatchItem(BaseModel):
+    qr_token: str = Field(min_length=6, max_length=200)
+    show_id: UUID | None = None
+    scanned_at: datetime | None = None
+
+
+class Batch(BaseModel):
+    items: list[BatchItem] = Field(min_length=1, max_length=500)
+
+
+@router.post("/tickets/check-in/batch")
+async def check_in_batch(body: Batch, artist: Artist, conn: Conn) -> dict[str, Any]:
+    """Sync door scans made offline. Earliest scan wins; repeats come back as 'used'."""
+    now = datetime.now(UTC)
+    results = []
+    async with conn.transaction():
+        for item in sorted(body.items, key=lambda i: i.scanned_at or now):
+            cur = await conn.execute(
+                """select t.*, b.status as booking_status, b.show_id, s.artist_id
+                   from public.tickets t
+                   join public.bookings b on b.id = t.booking_id
+                   join public.shows s on s.id = b.show_id
+                   where t.qr_token = %s for update of t""",
+                (item.qr_token.strip(),),
+            )
+            ticket = await cur.fetchone()
+            result = decide_check_in(ticket, artist["artist_id"], item.show_id)
+            if result == "valid":
+                at = min(item.scanned_at or now, now)
+                await conn.execute(
+                    "update public.tickets set checked_in_at = %s, checked_in_by = %s "
+                    "where id = %s",
+                    (at, artist["id"], ticket["id"]),
+                )
+            results.append({"qr_token": item.qr_token, "result": result})
+    return {"results": results}
 
 
 @router.get("/shows/{show_id}/tickets")

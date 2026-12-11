@@ -6,11 +6,13 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import (
     art_forms,
+    artist,
     auth,
     bookings,
     dev,
     guides,
     health,
+    media,
     saved,
     shows,
     tickets,
@@ -39,7 +41,20 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     install_error_handlers(app)
-    for r in (health, auth, art_forms, shows, venues, bookings, tickets, guides, saved, dev):
+    for r in (
+        health,
+        auth,
+        art_forms,
+        shows,
+        venues,
+        bookings,
+        tickets,
+        guides,
+        saved,
+        artist,
+        media,
+        dev,
+    ):
         app.include_router(r.router)
     return app
 

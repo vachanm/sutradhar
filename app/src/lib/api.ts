@@ -18,6 +18,9 @@ let onUnauthorized: (() => void) | null = null;
 export function setApiToken(token: string | null) {
   authToken = token;
 }
+export function getApiToken() {
+  return authToken;
+}
 export function setOnUnauthorized(fn: (() => void) | null) {
   onUnauthorized = fn;
 }

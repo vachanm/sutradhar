@@ -10,11 +10,11 @@ import { Button, Chip, Icon, LanguagePicker, Text } from '@/components/ui';
 import { currentLanguage, setLanguage } from '@/i18n';
 import { haptic } from '@/lib/haptics';
 import { PLACES, useLocationStore, type PlaceKey } from '@/lib/location';
+import { useMode } from '@/lib/mode';
 import { INTERESTS, useOnboarding, type Interest } from '@/lib/onboarding';
 import { colors, radius, spacing } from '@/lib/theme';
 
-type Step = 'language' | 'location' | 'interests';
-const STEPS: Step[] = ['language', 'location', 'interests'];
+type Step = 'language' | 'who' | 'location' | 'interests';
 
 /** First launch: language → why we use location → interests. */
 export default function Onboarding() {
@@ -25,6 +25,12 @@ export default function Onboarding() {
   const [busy, setBusy] = useState(false);
   const { source, place, setPlace, enableGps } = useLocationStore();
   const finish = useOnboarding((s) => s.finish);
+  const { intent, setIntent } = useMode();
+  // Artists skip "what do you enjoy".
+  const STEPS: Step[] =
+    intent === 'artist'
+      ? ['language', 'who', 'location']
+      : ['language', 'who', 'location', 'interests'];
   const index = STEPS.indexOf(step);
 
   const next = () => {
@@ -49,9 +55,11 @@ export default function Onboarding() {
         <Text variant="display" color="paper">
           {step === 'language'
             ? t('language.choose')
-            : step === 'location'
-              ? t('onboarding.locationTitle')
-              : t('onboarding.interestsTitle')}
+            : step === 'who'
+              ? t('onboarding.whoTitle')
+              : step === 'location'
+                ? t('onboarding.locationTitle')
+                : t('onboarding.interestsTitle')}
         </Text>
       </View>
 
@@ -64,6 +72,50 @@ export default function Onboarding() {
               setLanguage(c);
             }}
           />
+        )}
+
+        {step === 'who' && (
+          <View style={{ gap: spacing.md }}>
+            {(
+              [
+                {
+                  key: 'customer',
+                  icon: 'ticket-outline',
+                  title: 'onboarding.whoCustomer',
+                  body: 'onboarding.whoCustomerBody',
+                },
+                {
+                  key: 'artist',
+                  icon: 'drama-masks',
+                  title: 'onboarding.whoArtist',
+                  body: 'onboarding.whoArtistBody',
+                },
+              ] as const
+            ).map((o, i) => {
+              const on = intent === o.key;
+              return (
+                <FadeInRise key={o.key} index={i}>
+                  <PressableScale
+                    onPress={() => {
+                      haptic.tap();
+                      setIntent(o.key);
+                    }}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                    style={[styles.who, on && styles.tileOn]}>
+                    <Icon name={o.icon} size={40} color={on ? 'vermilion' : 'ink'} />
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text variant="h2">{t(o.title)}</Text>
+                      <Text variant="body" color="body">
+                        {t(o.body)}
+                      </Text>
+                    </View>
+                    {on && <Icon name="check-circle" size={26} color="vermilion" />}
+                  </PressableScale>
+                </FadeInRise>
+              );
+            })}
+          </View>
         )}
 
         {step === 'location' && (
@@ -145,7 +197,7 @@ export default function Onboarding() {
       </ScrollView>
 
       <View style={styles.footer}>
-        {step !== 'language' && (
+        {step !== 'language' && step !== 'who' && (
           <Button
             label={t('onboarding.skip')}
             variant="ghost"
@@ -156,11 +208,12 @@ export default function Onboarding() {
           />
         )}
         <Button
-          label={step === 'interests' ? t('onboarding.start') : t('onboarding.next')}
+          label={index === STEPS.length - 1 ? t('onboarding.start') : t('onboarding.next')}
           iconRight="arrow-right"
           size="lg"
           style={{ flex: 1 }}
           fullWidth
+          disabled={step === 'who' && !intent}
           onPress={next}
         />
       </View>
@@ -208,6 +261,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tileOn: { borderColor: colors.vermilion, borderWidth: 2, backgroundColor: colors.vermilionTint },
+  who: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: 104,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1.5,
+    borderColor: colors.hairline,
+    backgroundColor: colors.card,
+  },
   tick: { position: 'absolute', top: 8, right: 8 },
   footer: {
     flexDirection: 'row',

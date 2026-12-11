@@ -137,3 +137,120 @@ export type Booking = {
     checked_in_at: string | null;
   } | null;
 };
+
+export type ArtistProfile = {
+  id: string;
+  name: string;
+  phone: string;
+  troupe_name: string;
+  art_forms: { slug: string; name: string; icon: string }[];
+  bio: string | null;
+  troupe_size: number;
+  travel_radius_km: number | null;
+  usual_fee: number | null;
+  languages: string[];
+  verified: boolean;
+  avatar: string | null;
+  rating: number | null;
+  reviews: number;
+  lat: number | null;
+  lng: number | null;
+  members: {
+    id: string;
+    name: string;
+    phone: string | null;
+    role: string | null;
+    share_percent: number;
+  }[];
+};
+
+export type OwnerShow = Show & { seats_sold: number; revenue: number; checked_in: number };
+
+export type Dashboard = {
+  artist: { id: string; name: string; troupe_name: string };
+  next_show: OwnerShow | null;
+  week: { earned: number; tickets: number; upcoming: number };
+  balance: number;
+  drafts: number;
+  new_requests: number;
+  pending_approvals: number;
+};
+
+export type ManagedShow = OwnerShow & {
+  venue_id: string;
+  description_raw: string | null;
+  bookings: {
+    id: string;
+    qty: number;
+    amount: number;
+    status: string;
+    created_at: string;
+    name: string | null;
+    serial_no: string | null;
+    checked_in_at: string | null;
+  }[];
+};
+
+export type Earnings = {
+  period: 'week' | 'month' | 'all';
+  shows: {
+    show_id: string;
+    title: string;
+    starts_at: string;
+    status: string;
+    tickets: number;
+    gross: number;
+    artist_share: number;
+    village_fund: number;
+    platform: number;
+  }[];
+  private: {
+    id: string;
+    type: string;
+    amount: number;
+    paid_at: string;
+    organisation: string | null;
+  }[];
+  totals: {
+    gross: number;
+    artist_share: number;
+    village_fund: number;
+    private: number;
+    earned: number;
+  };
+  balance: number;
+  payouts: {
+    id: string;
+    amount: number;
+    split: { name: string; share_percent: number; amount: number }[];
+    status: string;
+    test_mode: boolean;
+    created_at: string;
+  }[];
+};
+
+export type Venue = {
+  id: string;
+  name: string;
+  address: string | null;
+  area: string | null;
+  capacity: number | null;
+  type: string;
+  lat: number;
+  lng: number;
+  distance_km: number | null;
+};
+
+export type PriceSuggestion = {
+  lines: { key: string; amount: number; detail: string }[];
+  total_cost: number;
+  break_even_price: number;
+  suggested_price: number;
+  similar_min: number | null;
+  similar_median: number | null;
+  similar_max: number | null;
+  similar_count: number;
+  expected_fill_percent: number;
+  artist_share_percent: number;
+  travel_km: number;
+};

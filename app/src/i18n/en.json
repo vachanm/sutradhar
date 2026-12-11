@@ -121,8 +121,29 @@
     "upcoming": "Upcoming shows"
   },
   "time": {
-    "days": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-    "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    "days": [
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+    ],
+    "months": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ],
     "d": "{{count}} d",
     "h": "{{count}} h",
     "m": "{{count}} min"
@@ -211,7 +232,11 @@
   "nav": {
     "explore": "Explore",
     "tickets": "Tickets",
-    "profile": "Profile"
+    "profile": "Profile",
+    "earnings": "Earnings",
+    "home": "Home",
+    "more": "More",
+    "shows": "Shows"
   },
   "onboarding": {
     "locationTitle": "Shows near you",
@@ -222,7 +247,12 @@
     "interestsBody": "We'll show these first. You can change this any time.",
     "next": "Next",
     "skip": "Skip",
-    "start": "Let's go"
+    "start": "Let's go",
+    "whoArtist": "I perform or guide",
+    "whoArtistBody": "Host shows, manage bookings and get paid.",
+    "whoCustomer": "I want to watch",
+    "whoCustomerBody": "Find folk shows and local guides near you.",
+    "whoTitle": "Who are you?"
   },
   "payment": {
     "testTitle": "Test payment",
@@ -236,7 +266,8 @@
     "saved": "Saved shows",
     "noSaved": "Nothing saved yet. Tap the heart on a show.",
     "payments": "Payment history",
-    "devTools": "Developer tools"
+    "devTools": "Developer tools",
+    "artistMode": "I'm an artist"
   },
   "search": {
     "title": "Search",
@@ -259,5 +290,154 @@
     "checkedIn": "Checked in",
     "guide": "Your guide",
     "refunded": "Refunded"
+  },
+  "artist": {
+    "cancelled": "Cancelled",
+    "checkedIn": "{{count}} checked in",
+    "draft": "Draft",
+    "drafts_one": "{{count}} draft to finish",
+    "drafts_other": "{{count}} drafts to finish",
+    "draftsTab": "Drafts",
+    "hello": "Hello, {{name}}",
+    "hostShow": "Host a show",
+    "nextShow": "Next show",
+    "noShows": "No shows yet",
+    "noShowsBody": "Host your first show. It takes about two minutes.",
+    "notVerified": "Not verified yet",
+    "openShow": "Open show",
+    "scanTickets": "Scan tickets",
+    "showsAhead_one": "{{count}} show ahead",
+    "showsAhead_other": "{{count}} shows ahead",
+    "switchToCustomer": "Switch to watching shows",
+    "thisWeek": "This week",
+    "ticketMoney": "Ticket money",
+    "ticketsSold_one": "{{count}} ticket sold",
+    "ticketsSold_other": "{{count}} tickets sold",
+    "upcoming": "Upcoming"
+  },
+  "artistSetup": {
+    "artForms": "Your art forms",
+    "create": "Create my profile",
+    "fee": "Usual fee for a private show",
+    "feeHint": "Optional. Helps us suggest fair prices.",
+    "home": "Where are you based?",
+    "intro": "Tell us about your troupe. You can change this later.",
+    "languages": "Languages you speak",
+    "name": "Your name",
+    "notArtist": "I only want to watch shows",
+    "title": "Your troupe",
+    "travel": "How far will you travel?",
+    "troupe": "Troupe name",
+    "troupeSize": "Troupe size",
+    "troupeSizeHint": "Including you"
+  },
+  "earnings": {
+    "all": "All",
+    "balance": "Ready to pay out",
+    "byShow": "By show",
+    "confirmBody": "The money is split across your troupe as shown.",
+    "confirmTitle": "Pay out {{amount}}?",
+    "editSplit": "Edit",
+    "fromTickets": "From {{gross}} in tickets. {{village}} went to the village fund.",
+    "month": "Month",
+    "none": "No earnings in this period yet.",
+    "paid": "Paid out (test mode)",
+    "payout": "Pay out",
+    "payouts": "Payouts",
+    "private": "Private booking",
+    "split": "Troupe split",
+    "week": "Week",
+    "yourShare": "Your share",
+    "type": {
+      "advance": "Advance",
+      "balance": "Balance",
+      "tip": "Tip"
+    }
+  },
+  "host": {
+    "addVenue": "Add a new place",
+    "capacity_one": "{{count}} seat",
+    "capacity_other": "{{count}} seats",
+    "day": "Day",
+    "description": "Tell people about the show",
+    "descriptionHint": "A few lines are enough. The agent can translate it later.",
+    "dropPin": "Move the map so the pin sits on the place.",
+    "duration": "How long",
+    "editTitle": "Edit show",
+    "previewIntro": "This is how people will see your show.",
+    "publish": "Publish",
+    "publishTitle": "Publish this show?",
+    "saveDraft": "Save draft",
+    "saveVenue": "Save this place",
+    "searchVenue": "Search places",
+    "showTitle": "Show name",
+    "showTitleHint": "Short and clear, like the art form and a story",
+    "storyLanguages": "Story guide languages",
+    "ticketPrice": "Ticket price",
+    "time": "Start time",
+    "venueCapacity": "How many seats?",
+    "venueName": "Name of the place",
+    "step": {
+      "what": "What will you perform?",
+      "when": "When?",
+      "where": "Where?",
+      "price": "Seats and price",
+      "photo": "Photo and words",
+      "preview": "Check and publish"
+    }
+  },
+  "manage": {
+    "bookings_one": "{{count}} booking",
+    "bookings_other": "{{count}} bookings",
+    "cancelBody_one": "{{count}} booking will be refunded in full (test mode).",
+    "cancelBody_other": "{{count}} bookings will be refunded in full (test mode).",
+    "cancelShow": "Cancel this show",
+    "cancelTitle": "Cancel the show?",
+    "cancelledToast": "Show cancelled. Everyone is refunded.",
+    "checkedIn": "Checked in",
+    "edit": "Edit",
+    "live": "Live",
+    "preview": "See it as customers do",
+    "seatsLeft": "Seats left",
+    "title": "Your show"
+  },
+  "pricing": {
+    "breakEven": "Covers costs",
+    "explain": "At {{fill}}% full, {{price}} a ticket covers your costs.",
+    "hideCosts": "Hide costs",
+    "market": "Similar shows",
+    "showCosts": "See how we worked it out",
+    "similar": "{{count}} similar shows nearby charge {{min}}–{{max}}.",
+    "suggested": "Suggested",
+    "title": "Fair price",
+    "totalCost": "Your cost for the show",
+    "youDecide": "This is only a suggestion. You decide the price.",
+    "performers": "Performers",
+    "rehearsal": "Rehearsal",
+    "costumeFood": "Costumes and food",
+    "travel": "Travel"
+  },
+  "scan": {
+    "counter": "{{in}} / {{total}} in",
+    "offline": "Offline · {{count}} to sync"
+  },
+  "troupe": {
+    "add": "Add member",
+    "equal": "Split equally",
+    "intro": "Each payout is shared by these percentages. They must add up to 100%.",
+    "name": "Name",
+    "remove": "Remove",
+    "save": "Save split",
+    "saved": "Troupe split saved",
+    "total": "Total {{total}}%"
+  },
+  "venueType": {
+    "theatre": "Theatre",
+    "hall": "Hall",
+    "homestay": "Homestay",
+    "temple_ground": "Temple ground",
+    "school": "School",
+    "outdoor": "Open ground",
+    "workshop": "Workshop"
   }
 }

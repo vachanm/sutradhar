@@ -20,6 +20,7 @@ import {
 import { LocationSheet } from '@/features/customer/LocationSheet';
 import { currentLanguage, setLanguage } from '@/i18n';
 import { useAuth } from '@/lib/auth';
+import { useMode } from '@/lib/mode';
 import { formatShowTime } from '@/lib/datetime';
 import { formatINR } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
@@ -38,6 +39,7 @@ export default function Profile() {
   const [lang, setLang] = useState(currentLanguage());
   const [langOpen, setLangOpen] = useState(false);
   const [locOpen, setLocOpen] = useState(false);
+  const setMode = useMode((s) => s.setMode);
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -64,6 +66,15 @@ export default function Profile() {
             label={t('profile.location')}
             value={at.label ?? t('explore.nearMe')}
             onPress={() => setLocOpen(true)}
+          />
+          <Row
+            icon="drama-masks"
+            label={t('profile.artistMode')}
+            value=""
+            onPress={() => {
+              setMode('artist');
+              router.replace(profile?.artist_id ? '/home' : '/artist-setup');
+            }}
           />
         </Card>
 

@@ -28,6 +28,7 @@ import {
 import { currentLanguage, setLanguage } from '@/i18n';
 import { apiGet } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { useMode } from '@/lib/mode';
 import { friendlyError } from '@/lib/errors';
 import { haptic } from '@/lib/haptics';
 import { languageInfo } from '@/lib/languages';
@@ -88,7 +89,11 @@ export default function SignIn() {
     setError(null);
     setBusy(true);
     try {
-      await verifyCode(`+91${digits}`, value);
+      const profile = await verifyCode(`+91${digits}`, value);
+      // Artists land on their side unless they said they're here to watch.
+      const { intent, setMode } = useMode.getState();
+      if (profile.artist_id && intent !== 'customer') setMode('artist');
+      else if (!profile.artist_id && intent !== 'artist') setMode('customer');
       haptic.confirm();
       router.replace('/');
     } catch (e) {

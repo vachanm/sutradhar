@@ -7,20 +7,39 @@ import { Icon, Text, type IconName } from '@/components/ui';
 import { haptic } from '@/lib/haptics';
 import { colors, spacing } from '@/lib/theme';
 
-const TABS: Record<string, { icon: IconName; activeIcon: IconName; label: string }> = {
+export type TabSpec = Record<string, { icon: IconName; activeIcon: IconName; label: string }>;
+
+export const CUSTOMER_TABS: TabSpec = {
   explore: { icon: 'compass-outline', activeIcon: 'compass', label: 'nav.explore' },
   tickets: { icon: 'ticket-outline', activeIcon: 'ticket', label: 'nav.tickets' },
   profile: { icon: 'account-circle-outline', activeIcon: 'account-circle', label: 'nav.profile' },
 };
 
+export const ARTIST_TABS: TabSpec = {
+  home: { icon: 'home-outline', activeIcon: 'home', label: 'nav.home' },
+  shows: { icon: 'drama-masks', activeIcon: 'drama-masks', label: 'nav.shows' },
+  earnings: { icon: 'cash-multiple', activeIcon: 'cash-multiple', label: 'nav.earnings' },
+  more: {
+    icon: 'dots-horizontal-circle-outline',
+    activeIcon: 'dots-horizontal-circle',
+    label: 'nav.more',
+  },
+};
+
 /** Paper tab bar; the active tab is marked by a small vermilion lamp dot (CLAUDE.md §7.5). */
-export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
+export function TabBar({
+  state,
+  emitter,
+  navigateToTab,
+  tabs = CUSTOMER_TABS,
+  large,
+}: BottomTabBarProps & { tabs?: TabSpec; large?: boolean }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
       {state.routes.map((route, index) => {
-        const tab = TABS[route.name];
+        const tab = tabs[route.name];
         if (!tab) return null;
         const focused = state.index === index;
         return (
@@ -40,7 +59,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
                 navigateToTab(route.key);
               }
             }}
-            style={styles.tab}>
+            style={[styles.tab, large && { minHeight: 68 }]}>
             <View style={[styles.dot, focused && styles.dotOn]} />
             <Icon
               name={focused ? tab.activeIcon : tab.icon}

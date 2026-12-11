@@ -3,7 +3,9 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { create } from 'zustand';
 
-import { apiPost, setApiToken, setOnUnauthorized } from './api';
+import { onLanguageChange } from '@/i18n';
+
+import { api, apiGet, apiPost, setApiToken, setOnUnauthorized } from './api';
 import { queryClient } from './query';
 import type { Profile } from './types';
 
@@ -28,6 +30,8 @@ type AuthState = {
   requestCode: (phone: string) => Promise<{ phone: string; demo_code?: string }>;
   verifyCode: (phone: string, code: string) => Promise<Profile>;
   signOut: () => Promise<void>;
+  refreshProfile: () => Promise<Profile | null>;
+  updateProfile: (patch: { name?: string; language?: string }) => Promise<void>;
 };
 
 export const useAuth = create<AuthState>((set, get) => ({
@@ -63,6 +67,21 @@ export const useAuth = create<AuthState>((set, get) => ({
     return res.profile;
   },
 
+  refreshProfile: async () => {
+    if (!get().token) return null;
+    const profile = await apiGet<Profile>('/me');
+    await AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    set({ profile });
+    return profile;
+  },
+
+  updateProfile: async (patch) => {
+    if (!get().token) return;
+    const profile = await api<Profile>('/me', { method: 'PATCH', body: patch });
+    await AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    set({ profile: { ...get().profile, ...profile } });
+  },
+
   signOut: async () => {
     await Promise.all([secure.del(TOKEN_KEY), AsyncStorage.removeItem(PROFILE_KEY)]);
     setApiToken(null);
@@ -70,6 +89,14 @@ export const useAuth = create<AuthState>((set, get) => ({
     set({ token: null, profile: null });
   },
 }));
+
+// Keep the profile's language in step with the UI (the agent speaks it).
+onLanguageChange((code) => {
+  useAuth
+    .getState()
+    .updateProfile({ language: code })
+    .catch(() => {});
+});
 
 // Expired or revoked session → back to sign-in.
 setOnUnauthorized(() => {

@@ -51,6 +51,11 @@ export function currentLanguage(): LanguageCode {
 }
 
 const LANG_KEY = 'sutradhar.lang';
+const languageListeners = new Set<(code: LanguageCode) => void>();
+export function onLanguageChange(fn: (code: LanguageCode) => void) {
+  languageListeners.add(fn);
+  return () => languageListeners.delete(fn);
+}
 
 /** Re-apply the language the user picked last time (call before hiding the splash). */
 export async function restoreLanguage(): Promise<void> {
@@ -64,6 +69,7 @@ export async function restoreLanguage(): Promise<void> {
 /** Switch UI language, remember it, and make sure its script font is loaded. */
 export async function setLanguage(code: LanguageCode): Promise<void> {
   AsyncStorage.setItem(LANG_KEY, code).catch(() => {});
+  languageListeners.forEach((l) => l(code));
   await loadScriptFonts(languageInfo(code).script);
   // eslint-disable-next-line import/no-named-as-default-member
   await i18n.changeLanguage(code);

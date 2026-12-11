@@ -4,7 +4,20 @@ import { currentLanguage } from '@/i18n';
 
 import { api, apiGet } from './api';
 import { useAuth } from './auth';
-import type { ArtForm, Booking, Guide, Show, Story } from './types';
+import type {
+  ArtForm,
+  ArtistProfile,
+  Booking,
+  Dashboard,
+  Earnings,
+  Guide,
+  ManagedShow,
+  OwnerShow,
+  PriceSuggestion,
+  Show,
+  Story,
+  Venue,
+} from './types';
 
 export type ShowFilters = {
   when?: 'tonight' | 'tomorrow' | 'weekend' | 'upcoming';
@@ -139,5 +152,66 @@ export function useSavedShows() {
   return useQuery({
     queryKey: ['saved', lang],
     queryFn: () => apiGet<Show[]>(`/me/saved?lang=${lang}`),
+  });
+}
+
+// --- artist ---------------------------------------------------------------------
+
+export function useMyArtist() {
+  const lang = currentLanguage();
+  const token = useAuth((s) => s.token);
+  return useQuery({
+    queryKey: ['me-artist', lang],
+    queryFn: () => apiGet<ArtistProfile>(`/me/artist?lang=${lang}`),
+    enabled: !!token,
+  });
+}
+
+export function useDashboard() {
+  const lang = currentLanguage();
+  return useQuery({
+    queryKey: ['dashboard', lang],
+    queryFn: () => apiGet<Dashboard>(`/me/dashboard?lang=${lang}`),
+    refetchInterval: 30_000,
+  });
+}
+
+export function useMyShows() {
+  const lang = currentLanguage();
+  return useQuery({
+    queryKey: ['my-shows', lang],
+    queryFn: () => apiGet<OwnerShow[]>(`/me/shows?lang=${lang}`),
+  });
+}
+
+export function useManagedShow(id: string | undefined) {
+  const lang = currentLanguage();
+  return useQuery({
+    queryKey: ['managed-show', id, lang],
+    queryFn: () => apiGet<ManagedShow>(`/me/shows/${id}?lang=${lang}`),
+    enabled: !!id,
+    refetchInterval: 15_000,
+  });
+}
+
+export function useEarnings(period: Earnings['period']) {
+  return useQuery({
+    queryKey: ['earnings', period],
+    queryFn: () => apiGet<Earnings>(`/me/earnings?period=${period}`),
+  });
+}
+
+export function useVenues(at: { lat: number; lng: number } | null, q?: string) {
+  return useQuery({
+    queryKey: ['venues', at?.lat, at?.lng, q],
+    queryFn: () => apiGet<Venue[]>(`/venues${qs({ lat: at?.lat, lng: at?.lng, q, limit: 30 })}`),
+  });
+}
+
+export function usePriceSuggestion(p: { art_form?: string; venue_id?: string; seats?: number }) {
+  return useQuery({
+    queryKey: ['price', p],
+    queryFn: () => apiGet<PriceSuggestion>(`/pricing/suggest${qs(p)}`),
+    enabled: !!(p.art_form && p.venue_id && p.seats),
   });
 }
