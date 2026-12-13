@@ -254,3 +254,32 @@ export type PriceSuggestion = {
   artist_share_percent: number;
   travel_km: number;
 };
+
+export type PendingAction = {
+  id: string;
+  tool: string;
+  status: 'waiting' | 'approved' | 'rejected' | 'expired' | 'executed' | 'failed';
+  summary: string;
+  summary_en: string;
+  rows: { key: string; value: string }[];
+  amount: number | null;
+  requires_otp: boolean;
+  created_at: string;
+  decided_at: string | null;
+  result: Record<string, unknown> | null;
+  show_id?: string | null;
+};
+
+export type AgentCard =
+  | { type: 'show'; show: OwnerShow }
+  | { type: 'approval'; action: PendingAction }
+  | { type: 'earnings'; period: string; totals: Earnings['totals']; balance: number }
+  | { type: 'price'; suggestion: PriceSuggestion; venue: string };
+
+export type AgentTurn = {
+  session_id: string;
+  transcript: { original: string; english: string; language: string | null } | null;
+  reply: { text: string; language: string; audio_url: string | null };
+  cards: AgentCard[];
+  pending: PendingAction[];
+};

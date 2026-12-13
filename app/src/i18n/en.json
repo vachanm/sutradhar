@@ -22,7 +22,19 @@
     "stopReading": "Stop reading",
     "approved": "Approved",
     "declined": "Declined",
-    "otpAfterYes": "You will get an OTP after Yes"
+    "otpAfterYes": "You will get an OTP after Yes",
+    "filled_one": "Filled 1 detail. Please check it.",
+    "filled_other": "Filled {{count}} details. Please check them.",
+    "heard": "You said",
+    "hint": "Tap the mic and speak. For example: “Saturday 6 pm show, 50 seats, 400 rupees”.",
+    "micDenied": "Please allow the microphone to talk to Sutradhar.",
+    "send": "Send",
+    "speakIt": "Say it instead",
+    "speakItHint": "Tap the mic and say the day, time, place, seats and price.",
+    "typeHere": "Type your message",
+    "typeInstead": "Type instead",
+    "sayYes": "Say “yes” in your own words, or tap Yes.",
+    "tapToSpeak": "Tap the mic and speak."
   },
   "show": {
     "seatsLeft_one": "{{count}} seat left",
@@ -115,7 +127,11 @@
     "invalidReferral": "That referral code was not found.",
     "paymentsUnavailable": "Online payment isn't working right now. Use the test payment.",
     "showStarted": "This show has already started.",
-    "notOnSale": "This show is not taking bookings."
+    "notOnSale": "This show is not taking bookings.",
+    "agentUnavailable": "The assistant is busy right now. Please try again.",
+    "approvalExpired": "That request has expired. Please ask again.",
+    "noSpeech": "I didn't hear anything. Please try again.",
+    "voiceUnavailable": "Voice isn't working right now. You can type instead."
   },
   "shows": {
     "upcoming": "Upcoming shows"
@@ -439,5 +455,30 @@
     "school": "School",
     "outdoor": "Open ground",
     "workshop": "Workshop"
+  },
+  "read": {
+    "earnings": "Your share is {{earned}}. {{balance}} is ready to pay out.",
+    "home": "{{name}}, your next show is {{title}}, {{when}}. {{sold}} of {{total}} seats are sold. This week you have earned {{earned}}.",
+    "homeNoShow": "{{name}}, you have no shows coming up. Tap Host a show to add one.",
+    "manage": "{{title}}, {{when}}. {{sold}} of {{total}} seats sold. Ticket money {{money}}. {{checkedIn}} people have checked in.",
+    "more": "{{troupe}}. Your art forms: {{forms}}.",
+    "shows_one": "You have 1 show here.",
+    "shows_other": "You have {{count}} shows here."
+  },
+  "voice": {
+    "answerByVoice": "Answer by voice",
+    "done": "All done. Please check the details and create your profile.",
+    "q": {
+      "artForms": "Which art forms do you perform?",
+      "fee": "What is your usual fee for a private show?",
+      "home": "Which town or village are you based in?",
+      "languages": "Which languages do you speak?",
+      "name": "What is your name?",
+      "size": "How many people are in your troupe, including you?",
+      "travel": "How far can you travel for a show, in kilometres?",
+      "troupe": "What is your troupe called?"
+    },
+    "skip": "Skip",
+    "stop": "Stop"
   }
 }

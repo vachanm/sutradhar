@@ -19,6 +19,7 @@ import {
   useToast,
   type IconName,
 } from '@/components/ui';
+import { AgentDock } from '@/features/agent/AgentDock';
 import { ArtistScreen } from '@/features/artist/ArtistScreen';
 import { apiPost } from '@/lib/api';
 import { formatShowTime } from '@/lib/datetime';
@@ -31,7 +32,12 @@ import { useNow } from '@/lib/useNow';
 
 export default function ManageShow() {
   const { t } = useTranslation();
-  const { id, published } = useLocalSearchParams<{ id: string; published?: string }>();
+  const { id, published, agent } = useLocalSearchParams<{
+    id: string;
+    published?: string;
+    agent?: string;
+  }>();
+  const [dock, setDock] = useState(agent === '1');
   const qc = useQueryClient();
   const toast = useToast();
   const show = useManagedShow(id);
@@ -94,8 +100,16 @@ export default function ManageShow() {
   };
 
   const confirmed = s.bookings.filter((b) => b.status === 'confirmed');
+  const readAloud = t('read.manage', {
+    title: s.title,
+    when: formatShowTime(s.starts_at, t),
+    sold: s.seats_sold,
+    total: s.seats_total,
+    money: formatINR(s.revenue),
+    checkedIn: s.checked_in,
+  });
   return (
-    <ArtistScreen title={t('manage.title')}>
+    <ArtistScreen title={t('manage.title')} readAloud={readAloud} onMic={() => setDock(true)}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <Card>
           <Text variant="eyebrow" color="vermilion">
@@ -114,6 +128,34 @@ export default function ManageShow() {
             {s.deal_active && <Badge kind="deal" />}
             <Badge kind="neutral" icon="ticket-outline" label={formatINR(s.effective_price)} />
           </View>
+        </Card>
+
+        <Card>
+          <View style={{ gap: spacing.md }}>
+            <Stat
+              icon="calendar-clock"
+              label={t('detail.when')}
+              value={formatShowTime(s.starts_at, t)}
+            />
+            <Stat icon="map-marker-outline" label={t('detail.venue')} value={s.venue.name} />
+            <Stat icon="seat-outline" label={t('booking.seats')} value={String(s.seats_total)} />
+            <Stat icon="ticket-outline" label={t('host.ticketPrice')} value={formatINR(s.price)} />
+            <Stat
+              icon="timer-outline"
+              label={t('host.duration')}
+              value={t('show.minutes', { count: s.duration_min })}
+            />
+          </View>
+          {s.description ? (
+            <View style={{ gap: spacing.xs, marginTop: spacing.md }}>
+              <Text variant="caption" color="muted">
+                {t('detail.about')}
+              </Text>
+              <Text variant="body" color="body">
+                {s.description}
+              </Text>
+            </View>
+          ) : null}
         </Card>
 
         {isDraft ? (
@@ -213,6 +255,17 @@ export default function ManageShow() {
           />
         )}
       </ScrollView>
+
+      {dock && (
+        <AgentDock
+          showId={s.id}
+          onClose={() => setDock(false)}
+          onExecuted={(a) => {
+            refreshAll();
+            if (a.tool === 'publish_show') setCelebrate((n) => n + 1);
+          }}
+        />
+      )}
 
       <BottomSheet visible={!!sheet} onClose={() => setSheet(null)}>
         {sheet === 'publish' && (

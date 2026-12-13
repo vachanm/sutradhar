@@ -67,6 +67,7 @@ Hackathon rules allow sandboxed integrations if they are clearly labelled. Every
 | Ticket payments | **Razorpay TEST mode** payment links (test keys only — the backend refuses `rzp_live_` keys), opened in an in-app browser; signature verified on return. Fallback: in-app test payment (`POST /bookings/{id}/pay/mock`) | `RAZORPAY_KEY_ID/SECRET` (backend) |
 | Refunds | Razorpay-paid tickets are refunded through Razorpay's test API; others are marked `refunded`. No real money moves | always TEST MODE |
 | Location | Tourists can pick a demo place (Munnar, Kochi, Udupi, Mysuru) instead of GPS, so the Munnar demo works anywhere | in-app |
+| Payouts | Artist payouts and troupe splits are recorded as TEST MODE payouts; no bank transfer happens | always TEST MODE |
 | Demo data | Fictional troupes, venues, people and phone numbers (`+91 90000 00xxx`); `POST /dev/reset` restores them | `DEMO_MODE=true` (backend) |
 
 ## Demo accounts (TEST MODE)
@@ -83,6 +84,17 @@ Sign in with any of these and code `123456` (they're also listed as chips on the
 | 90000 00401 | Anjali, Kala Mitra helper |
 
 Any other Indian mobile number also works and creates a new customer account.
+
+## Voice agent ("Talk to Sutradhar")
+
+Real, not simulated: speech-to-text, the assistant and text-to-speech all call **Sarvam AI** (key `SARVAM_API_KEY` in `backend/.env`; the backend also needs `ffmpeg` installed).
+
+- **Pipeline**: the app records m4a → `POST /agent/voice` → ffmpeg converts it to 16 kHz mono WAV → Sarvam `saaras:v4` (transcribe + translate in parallel, with the artist's venue and troupe names as key terms) → the agent → Sarvam `bulbul:v4-flash` speaks the reply (mp3s are cached in `backend/.cache/tts`).
+- **LLM**: `LLM_PROVIDER=sarvam` (default, `sarvam-105b-conversations` with a fallback model) or `LLM_PROVIDER=anthropic` (Claude, needs `ANTHROPIC_API_KEY`; not tested yet).
+- **Approval gates**: tools that publish, cancel, discount, pay out or change the profile only create a *pending action*. Nothing happens until the artist says or taps **Yes**. Yes/no is matched against a fixed word list in all 11 languages ("haan", "ഹാ", "ಹೌದು"…), not left to the LLM. Every proposal and decision is written to `audit_log` with a timestamp.
+- **Memory**: the agent remembers each artist's usual venue, show time, seats and price (`agent_memory`).
+- **Read aloud**: the speaker button on artist screens sends that screen's summary to `POST /voice/tts`.
+- **Voice-filled forms**: "Say it instead" on Host a show and "Answer by voice" in artist sign-up use `POST /agent/extract-voice`; the artist always checks the filled form before saving.
 
 ## Razorpay test payments
 

@@ -17,6 +17,13 @@ const CODE_TO_KEY: Record<string, string> = {
   show_started: 'errors.showStarted',
   not_on_sale: 'errors.notOnSale',
   too_late_to_cancel: 'tickets.cancelClosed',
+  voice_unavailable: 'errors.voiceUnavailable',
+  agent_unavailable: 'errors.agentUnavailable',
+  no_speech: 'errors.noSpeech',
+  bad_audio: 'errors.noSpeech',
+  audio_too_long: 'errors.noSpeech',
+  approval_expired: 'errors.approvalExpired',
+  mic_denied: 'agent.micDenied',
 };
 
 /** One friendly, translated sentence for any error. Never show codes or stack traces. */

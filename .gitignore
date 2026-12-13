@@ -31,3 +31,6 @@ venv/
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+
+# Runtime caches (TTS audio)
+.cache/

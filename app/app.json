@@ -44,7 +44,9 @@
         {
           "locationWhenInUsePermission": "Sutradhar uses your location to show folk performances and guides near you."
         }
-      ]
+      ],
+      "expo-audio",
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,

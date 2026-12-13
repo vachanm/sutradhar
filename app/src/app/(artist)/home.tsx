@@ -5,12 +5,28 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { KolamPattern } from '@/components/motifs';
 import { FadeInRise } from '@/components/motion';
-import { Badge, Button, Card, EmptyState, Icon, SeatsRing, Skeleton, Text } from '@/components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Icon,
+  MicButton,
+  SeatsRing,
+  Skeleton,
+  Text,
+} from '@/components/ui';
+import { AgentHeaderButtons } from '@/features/agent/AgentHeaderButtons';
+import { ApprovalCard } from '@/features/agent/ApprovalCard';
 import { HostButton } from '@/features/artist/HostButton';
 import { formatShowTime } from '@/lib/datetime';
 import { friendlyError } from '@/lib/errors';
 import { formatINR } from '@/lib/format';
 import { useDashboard } from '@/lib/queries';
+import { currentLanguage } from '@/i18n';
+import { apiGet } from '@/lib/api';
+import type { PendingAction } from '@/lib/types';
+import { useQuery } from '@tanstack/react-query';
 import { colors, radius, spacing } from '@/lib/theme';
 
 export default function ArtistHome() {
@@ -18,6 +34,22 @@ export default function ArtistHome() {
   const dash = useDashboard();
   const d = dash.data;
   const next = d?.next_show;
+  const waiting = useQuery({
+    queryKey: ['agent-actions'],
+    queryFn: () => apiGet<PendingAction[]>(`/agent/actions?language=${currentLanguage()}`),
+    refetchInterval: 30_000,
+  });
+  const firstName = d?.artist.name?.split(' ')[0] ?? '';
+  const readAloud = next
+    ? t('read.home', {
+        name: firstName,
+        title: next.title,
+        when: formatShowTime(next.starts_at, t),
+        sold: next.seats_sold,
+        total: next.seats_total,
+        earned: formatINR(d?.week.earned ?? 0),
+      })
+    : t('read.homeNoShow', { name: firstName });
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -34,13 +66,46 @@ export default function ArtistHome() {
         }>
         <View style={styles.hello}>
           <KolamPattern color={colors.turmeric} opacity={0.12} size={30} />
-          <Text variant="caption" color="onDark">
-            {d?.artist.troupe_name ?? ' '}
-          </Text>
-          <Text variant="h1" color="paper">
-            {t('artist.hello', { name: d?.artist.name?.split(' ')[0] ?? '' })}
-          </Text>
+          <View style={styles.helloRow}>
+            <View style={{ flex: 1 }}>
+              <Text variant="caption" color="onDark">
+                {d?.artist.troupe_name ?? ' '}
+              </Text>
+              <Text variant="h1" color="paper">
+                {t('artist.hello', { name: firstName })}
+              </Text>
+            </View>
+            <AgentHeaderButtons readAloud={readAloud} mic={false} />
+          </View>
         </View>
+
+        <Card>
+          <View style={styles.micRow}>
+            <MicButton
+              state="idle"
+              size={84}
+              showLabel={false}
+              onPress={() => router.push('/agent?listen=1')}
+            />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text variant="title">{t('agent.talk')}</Text>
+              <Text variant="caption" color="body">
+                {t('agent.hint')}
+              </Text>
+            </View>
+          </View>
+        </Card>
+
+        {(waiting.data ?? []).length > 0 && (
+          <View style={{ gap: spacing.sm }}>
+            <Text variant="eyebrow" color="vermilion">
+              {t('agent.needsYourOk')}
+            </Text>
+            {(waiting.data ?? []).map((a) => (
+              <ApprovalCard key={a.id} action={a} />
+            ))}
+          </View>
+        )}
 
         {dash.isLoading ? (
           <Skeleton height={260} radius={radius.md} />
@@ -160,6 +225,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     gap: 2,
   },
+  helloRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  micRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   ringRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, marginTop: spacing.md },
   inline: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });

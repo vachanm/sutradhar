@@ -15,6 +15,7 @@ import {
   SkeletonEventCard,
   Text,
 } from '@/components/ui';
+import { AgentHeaderButtons } from '@/features/agent/AgentHeaderButtons';
 import { HostButton } from '@/features/artist/HostButton';
 import { formatShowTime } from '@/lib/datetime';
 import { formatINR } from '@/lib/format';
@@ -46,7 +47,17 @@ export default function ArtistShows() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.head}>
-        <Text variant="h1">{t('nav.shows')}</Text>
+        <View style={styles.titleRow}>
+          <Text variant="h1" style={{ flex: 1 }}>
+            {t('nav.shows')}
+          </Text>
+          <AgentHeaderButtons
+            readAloud={[
+              t('read.shows', { count: list.length }),
+              ...list.slice(0, 5).map((s) => `${s.title}, ${formatShowTime(s.starts_at, t)}`),
+            ].join('. ')}
+          />
+        </View>
         <Segmented
           value={tab}
           onChange={setTab}
@@ -122,6 +133,7 @@ export default function ArtistShows() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.paper },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   head: {
     padding: spacing.md,
     gap: spacing.sm,

@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import (
+    agent,
     art_forms,
     artist,
     auth,
@@ -17,6 +18,7 @@ from app.api import (
     shows,
     tickets,
     venues,
+    voice,
 )
 from app.core.config import get_settings
 from app.core.db import close_pool, open_pool
@@ -53,6 +55,8 @@ def create_app() -> FastAPI:
         saved,
         artist,
         media,
+        agent,
+        voice,
         dev,
     ):
         app.include_router(r.router)

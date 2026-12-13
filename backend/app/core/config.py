@@ -34,6 +34,17 @@ class Settings(BaseSettings):
     razorpay_key_secret: str = ""
     token_days: int = 30
 
+    # Voice + agent (CLAUDE.md §6.6, §6.7)
+    sarvam_api_key: str = ""
+    sarvam_chat_model: str = "sarvam-105b-conversations"
+    sarvam_fallback_model: str = "glm5.3-flash"
+    stt_model: str = "saaras:v4"
+    tts_model: str = "bulbul:v4-flash"
+    llm_provider: str = "sarvam"  # sarvam | anthropic
+    anthropic_api_key: str = ""
+    anthropic_model: str = "claude-opus-5-5"
+    cache_dir: Path = REPO_ROOT / "backend" / ".cache"
+
     # Demo / simulation switches (listed in README "Simulations")
     demo_otp: bool = True
     demo_mode: bool = True  # enables /dev/* endpoints (demo reset)

@@ -17,16 +17,18 @@ import {
   EventCard,
   Icon,
   IconButton,
+  MicButton,
   Skeleton,
   Text,
   TextField,
   useToast,
 } from '@/components/ui';
+import { useVoiceInput } from '@/features/agent/useVoiceInput';
 import { ArtistScreen } from '@/features/artist/ArtistScreen';
 import { FairPriceCard } from '@/features/artist/FairPriceCard';
 import { VenuePicker } from '@/features/artist/VenuePicker';
 import { nextDays } from '@/features/customer/filters';
-import { api, apiPost } from '@/lib/api';
+import { api, apiGet, apiPost } from '@/lib/api';
 import { formatShowTime, formatTime } from '@/lib/datetime';
 import { friendlyError } from '@/lib/errors';
 import { formatINR } from '@/lib/format';
@@ -40,6 +42,10 @@ import type { Venue } from '@/lib/types';
 import { pickPhoto, uploadPhoto } from '@/lib/upload';
 
 type Step = 'what' | 'when' | 'where' | 'price' | 'photo' | 'preview';
+type ExtractResp = {
+  transcript: { original: string; english: string };
+  fields: Record<string, string | number | null>;
+};
 const STEPS: Step[] = ['what', 'when', 'where', 'price', 'photo', 'preview'];
 const TIMES = ['10:00', '11:00', '16:00', '17:00', '18:00', '19:00', '19:30', '20:00'];
 const DURATIONS = [45, 60, 90, 120, 180];
@@ -127,7 +133,60 @@ function HostForm({ editId, initial }: { editId?: string; initial: Draft }) {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [heard, setHeard] = useState<string | null>(null);
   const patch = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
+
+  // Voice-filled form (CLAUDE.md §4.3): say the whole show, review the filled steps.
+  const voice = useVoiceInput<ExtractResp>(
+    '/agent/extract-voice',
+    async (res) => {
+      setHeard(res.transcript.original);
+      const f = res.fields;
+      const p: Partial<Draft> = {};
+      if (f.art_form && artForms.data?.some((a) => a.slug === f.art_form))
+        p.artForm = String(f.art_form);
+      if (f.title) p.title = String(f.title);
+      if (typeof f.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f.date)) p.date = f.date;
+      if (typeof f.time === 'string' && /^\d{1,2}:\d{2}$/.test(f.time))
+        p.time = f.time.padStart(5, '0');
+      if (f.duration_min) p.duration = Number(f.duration_min);
+      if (f.seats) p.seats = Number(f.seats);
+      if (f.price != null) p.price = Number(f.price);
+      if (f.description) p.description = String(f.description);
+      if (f.venue_name) {
+        const name = String(f.venue_name);
+        const word = name.split(/\s+/).sort((x, y) => y.length - x.length)[0] ?? name;
+        for (const q of [name, word]) {
+          const vs = await apiGet<Venue[]>(
+            `/venues?q=${encodeURIComponent(q)}&lat=${home.lat}&lng=${home.lng}&limit=3`,
+          ).catch(() => []);
+          if (vs[0]) {
+            p.venue = vs[0];
+            if (!p.seats && vs[0].capacity) p.seats = vs[0].capacity;
+            break;
+          }
+        }
+      }
+      const next = { ...d, ...p };
+      setD(next);
+      haptic.confirm();
+      const filled = Object.keys(p).length;
+      if (filled)
+        toast.show({ message: t('agent.filled', { count: filled }), icon: 'check-circle' });
+      const missing: Step | undefined =
+        !next.artForm || next.title.trim().length < 3
+          ? 'what'
+          : !next.date || !next.time
+            ? 'when'
+            : !next.venue
+              ? 'where'
+              : next.price == null
+                ? 'price'
+                : undefined;
+      setStep(missing ?? 'preview');
+    },
+    (e) => setError(friendlyError(e, t)),
+  );
 
   const home =
     artist.data?.lat != null ? { lat: artist.data.lat, lng: artist.data.lng! } : PLACES.munnar;
@@ -214,7 +273,9 @@ function HostForm({ editId, initial }: { editId?: string; initial: Draft }) {
   const startsIso = d.date && d.time ? istIso(d.date, d.time) : undefined;
 
   return (
-    <ArtistScreen title={editId ? t('host.editTitle') : t('artist.hostShow')}>
+    <ArtistScreen
+      title={editId ? t('host.editTitle') : t('artist.hostShow')}
+      readAloud={t(`host.step.${step}`)}>
       <View style={styles.progress}>
         {STEPS.map((s, i) => (
           <View key={s} style={[styles.pip, i <= index && styles.pipOn]} />
@@ -223,6 +284,28 @@ function HostForm({ editId, initial }: { editId?: string; initial: Draft }) {
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingBottom: 120 + insets.bottom }]}
         keyboardShouldPersistTaps="handled">
+        <Card tone="sand" raised={false}>
+          <View style={styles.row}>
+            <MicButton
+              state={
+                voice.state === 'listening'
+                  ? 'listening'
+                  : voice.state === 'thinking'
+                    ? 'thinking'
+                    : 'idle'
+              }
+              size={64}
+              showLabel={false}
+              onPress={() => voice.toggle({ form: 'show' })}
+            />
+            <View style={{ flex: 1 }}>
+              <Text variant="title">{t('agent.speakIt')}</Text>
+              <Text variant="caption" color="body">
+                {heard ?? t('agent.speakItHint')}
+              </Text>
+            </View>
+          </View>
+        </Card>
         <Text variant="h1">{t(`host.step.${step}`)}</Text>
 
         {step === 'what' && (

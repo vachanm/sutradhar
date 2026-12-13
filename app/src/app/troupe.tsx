@@ -28,7 +28,7 @@ export default function Troupe() {
   const { t } = useTranslation();
   const artist = useMyArtist();
   return (
-    <ArtistScreen title={t('earnings.split')}>
+    <ArtistScreen title={t('earnings.split')} readAloud={t('troupe.intro')}>
       {artist.data ? <TroupeForm members={artist.data.members} /> : <Skeleton height={300} />}
     </ArtistScreen>
   );

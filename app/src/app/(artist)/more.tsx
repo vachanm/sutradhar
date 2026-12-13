@@ -17,6 +17,7 @@ import {
   Text,
   type IconName,
 } from '@/components/ui';
+import { AgentHeaderButtons } from '@/features/agent/AgentHeaderButtons';
 import { currentLanguage, setLanguage } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { languageInfo } from '@/lib/languages';
@@ -37,6 +38,18 @@ export default function ArtistMore() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={{ alignItems: 'flex-end' }}>
+          <AgentHeaderButtons
+            readAloud={
+              a
+                ? t('read.more', {
+                    troupe: a.troupe_name,
+                    forms: a.art_forms.map((f) => f.name).join(', '),
+                  })
+                : undefined
+            }
+          />
+        </View>
         <Card>
           <View style={styles.me}>
             <Avatar name={a?.troupe_name ?? '?'} source={mediaSource(a?.avatar)} size={72} />

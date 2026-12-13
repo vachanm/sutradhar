@@ -18,6 +18,7 @@ import {
   Text,
   useToast,
 } from '@/components/ui';
+import { AgentHeaderButtons } from '@/features/agent/AgentHeaderButtons';
 import { apiPost } from '@/lib/api';
 import { formatShowTime } from '@/lib/datetime';
 import { friendlyError } from '@/lib/errors';
@@ -75,7 +76,21 @@ export default function ArtistEarnings() {
             colors={[colors.vermilion]}
           />
         }>
-        <Text variant="h1">{t('nav.earnings')}</Text>
+        <View style={styles.inline}>
+          <Text variant="h1" style={{ flex: 1 }}>
+            {t('nav.earnings')}
+          </Text>
+          <AgentHeaderButtons
+            readAloud={
+              e
+                ? t('read.earnings', {
+                    earned: formatINR(e.totals.earned),
+                    balance: formatINR(e.balance),
+                  })
+                : undefined
+            }
+          />
+        </View>
         <Segmented
           value={period}
           onChange={setPeriod}
