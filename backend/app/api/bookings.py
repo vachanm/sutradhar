@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 from app.core.errors import AppError, not_found
 from app.core.security import Conn, Profile
+from app.jobs.proactive import booking_confirmed
 from app.services import payments_razorpay as rzp
 from app.services.booking import (
     HOLD_MINUTES,
@@ -309,6 +310,7 @@ async def pay_mock(booking_id: UUID, profile: Profile, conn: Conn) -> dict[str, 
     await load_booking(conn, booking_id, profile["id"])  # ownership check
     async with conn.transaction():
         await _confirm(conn, booking_id, "mock", f"mock_{booking_id.hex[:12]}")
+    await booking_confirmed(conn, booking_id)
     return await load_booking(conn, booking_id, profile["id"])
 
 
@@ -399,6 +401,7 @@ async def razorpay_callback(
                     (Jsonb({"razorpay_payment_id": razorpay_payment_id}), pay["id"]),
                 )
                 await _confirm(conn, pay["booking_id"], "razorpay", razorpay_payment_link_id)
+            await booking_confirmed(conn, pay["booking_id"])
             status = "paid"
         except AppError as e:
             status = e.code
@@ -430,6 +433,7 @@ async def check_razorpay(booking_id: UUID, profile: Profile, conn: Conn) -> dict
                     (Jsonb({"razorpay_payment_id": pid}), booking["payment"]["id"]),
                 )
             await _confirm(conn, booking_id, "razorpay", link_id)
+        await booking_confirmed(conn, booking_id)
     return await load_booking(conn, booking_id, profile["id"])
 
 

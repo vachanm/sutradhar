@@ -5,6 +5,7 @@ description = "Sutradhar API: bookings, artist voice agent and scheduled jobs"
 requires-python = ">=3.11"
 dependencies = [
     "anthropic>=2.20.0",
+    "apscheduler>=3.10,<4",
     "fastapi>=0.165.2",
     "httpx>=0.28.1",
     "psycopg[binary,pool]>=3.3.10",
@@ -38,6 +39,8 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 "app/agent/prompts.py" = ["E501"]  # prompt prose
 "app/agent/loop.py" = ["E501"]  # judge prompt prose
 "app/agent/yesno.py" = ["E501"]  # word lists
+"app/jobs/proactive.py" = ["E501"]  # message prose
+"app/api/notifications.py" = ["E501"]  # SQL
 "tests/*" = ["E501"]
 
 [tool.ruff.lint.flake8-bugbear]

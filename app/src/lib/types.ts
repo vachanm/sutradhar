@@ -61,13 +61,29 @@ export type DemoAccount = {
   troupe_name: string | null;
 };
 
+export type ArtFormCategory =
+  | 'dance'
+  | 'theatre'
+  | 'ritual'
+  | 'martial'
+  | 'drums'
+  | 'music'
+  | 'puppetry'
+  | 'story'
+  | 'painting'
+  | 'craft'
+  | 'walk';
+
 export type ArtForm = {
   slug: string;
   name: string;
   icon: string;
   region: string | null;
+  category: ArtFormCategory | null;
+  is_custom: boolean;
   description: string;
   has_story: boolean;
+  upcoming_shows: number;
 };
 
 export type Story = {

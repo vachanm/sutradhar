@@ -18,6 +18,7 @@ import {
 } from '@/components/ui';
 import { AgentHeaderButtons } from '@/features/agent/AgentHeaderButtons';
 import { ApprovalCard } from '@/features/agent/ApprovalCard';
+import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { HostButton } from '@/features/artist/HostButton';
 import { formatShowTime } from '@/lib/datetime';
 import { friendlyError } from '@/lib/errors';
@@ -74,6 +75,7 @@ export default function ArtistHome() {
               {d?.artist.troupe_name ?? ' '}
             </Text>
           </View>
+          <NotificationBell size={52} />
           <AgentHeaderButtons readAloud={readAloud} mic={false} />
         </View>
 

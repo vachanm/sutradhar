@@ -13,6 +13,7 @@ import { currentLanguage, restoreLanguage } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { coreFonts, loadAllScriptFontsInBackground, loadScriptFonts } from '@/lib/fonts';
 import { languageInfo } from '@/lib/languages';
+import { useNotificationsRuntime } from '@/lib/notifications';
 import { queryClient } from '@/lib/query';
 import { colors } from '@/lib/theme';
 
@@ -49,10 +50,17 @@ export default function RootLayout() {
                 animation: 'fade_from_bottom',
               }}
             />
+            <NotificationsRuntime />
             <SplashOverlay />
           </ToastProvider>
         </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
+}
+
+/** Push/poll/tap handling for notifications (needs the query client, so it lives inside it). */
+function NotificationsRuntime() {
+  useNotificationsRuntime();
+  return null;
 }

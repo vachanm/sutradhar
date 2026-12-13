@@ -14,6 +14,7 @@ from app.api import (
     guides,
     health,
     media,
+    notifications,
     saved,
     shows,
     tickets,
@@ -23,12 +24,16 @@ from app.api import (
 from app.core.config import get_settings
 from app.core.db import close_pool, open_pool
 from app.core.errors import install_error_handlers
+from app.jobs import scheduler
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     await open_pool()
+    if get_settings().jobs_enabled:
+        scheduler.start()
     yield
+    scheduler.stop()
     await close_pool()
 
 
@@ -55,6 +60,7 @@ def create_app() -> FastAPI:
         saved,
         artist,
         media,
+        notifications,
         agent,
         voice,
         dev,

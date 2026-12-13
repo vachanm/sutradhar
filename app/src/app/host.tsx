@@ -1,9 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FadeInRise } from '@/components/motion';
@@ -26,6 +27,8 @@ import {
 import { useVoiceInput } from '@/features/agent/useVoiceInput';
 import { ArtistScreen } from '@/features/artist/ArtistScreen';
 import { FairPriceCard } from '@/features/artist/FairPriceCard';
+import { ArtFormPicker } from '@/features/artist/ArtFormPicker';
+import { useDateTimePicker } from '@/features/artist/useDateTimePicker';
 import { VenuePicker } from '@/features/artist/VenuePicker';
 import { nextDays } from '@/features/customer/filters';
 import { api, apiGet, apiPost } from '@/lib/api';
@@ -65,6 +68,14 @@ type Draft = {
 };
 
 const istIso = (date: string, time: string) => `${date}T${time}:00+05:30`;
+const pad = (n: number) => String(n).padStart(2, '0');
+/** Phone pickers return local time; phones in India run on IST. */
+const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const hm = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const formatDuration = (min: number, t: TFunction) =>
+  min >= 60
+    ? t('host.hoursMinutes', { h: Math.floor(min / 60), m: min % 60 })
+    : t('show.minutes', { count: min });
 function splitIst(iso: string) {
   const d = new Date(new Date(iso).getTime() + 330 * 60_000).toISOString();
   return { date: d.slice(0, 10), time: d.slice(11, 16) };
@@ -193,12 +204,6 @@ function HostForm({ editId, initial }: { editId?: string; initial: Draft }) {
   const price = usePriceSuggestion({ art_form: d.artForm, venue_id: d.venue?.id, seats: d.seats });
   const formName = artForms.data?.find((a) => a.slug === d.artForm)?.name ?? '';
   const formIcon = artForms.data?.find((a) => a.slug === d.artForm)?.icon;
-  const sortedForms = useMemo(() => {
-    const mine = new Set(artist.data?.art_forms.map((f) => f.slug));
-    return [...(artForms.data ?? [])].sort(
-      (a, b) => Number(!mine.has(a.slug)) - Number(!mine.has(b.slug)),
-    );
-  }, [artForms.data, artist.data]);
 
   const index = STEPS.indexOf(step);
   const canNext = {
@@ -270,6 +275,11 @@ function HostForm({ editId, initial }: { editId?: string; initial: Draft }) {
   const days = nextDays(14);
   const dayNames = t('time.days', { returnObjects: true }) as string[];
   const months = t('time.months', { returnObjects: true }) as string[];
+  const picker = useDateTimePicker();
+  const dateLabel = (iso: string) => {
+    const dt = new Date(`${iso}T12:00:00`);
+    return `${dayNames[dt.getDay()]} ${dt.getDate()} ${months[dt.getMonth()]}`;
+  };
   const startsIso = d.date && d.time ? istIso(d.date, d.time) : undefined;
 
   return (
@@ -311,22 +321,16 @@ function HostForm({ editId, initial }: { editId?: string; initial: Draft }) {
         {step === 'what' && (
           <FadeInRise>
             <View style={{ gap: spacing.lg }}>
-              <View style={styles.wrap}>
-                {sortedForms.map((a) => (
-                  <Chip
-                    key={a.slug}
-                    label={a.name}
-                    artForm={a.icon}
-                    selected={d.artForm === a.slug}
-                    onPress={() =>
-                      patch({
-                        artForm: a.slug,
-                        title: d.title && d.title !== formName ? d.title : a.name,
-                      })
-                    }
-                  />
-                ))}
-              </View>
+              <ArtFormPicker
+                value={d.artForm ? [d.artForm] : []}
+                suggested={artist.data?.art_forms.map((f) => f.slug)}
+                onChange={(slugs, f) =>
+                  patch({
+                    artForm: slugs[0],
+                    title: d.title && d.title !== formName ? d.title : (f?.name ?? d.title),
+                  })
+                }
+              />
               <TextField
                 label={t('host.showTitle')}
                 value={d.title}
@@ -349,6 +353,24 @@ function HostForm({ editId, initial }: { editId?: string; initial: Draft }) {
                     onPress={() => patch({ date: x.iso })}
                   />
                 ))}
+                <Chip
+                  label={
+                    d.date && !days.some((x) => x.iso === d.date)
+                      ? dateLabel(d.date)
+                      : t('host.otherDate')
+                  }
+                  icon="calendar-month-outline"
+                  selected={!!d.date && !days.some((x) => x.iso === d.date)}
+                  onPress={() =>
+                    picker.open({
+                      mode: 'date',
+                      value: d.date ? new Date(`${d.date}T12:00:00`) : new Date(),
+                      min: new Date(),
+                      max: new Date(Date.now() + 400 * 86_400_000),
+                      onPick: (dt) => patch({ date: ymd(dt) }),
+                    })
+                  }
+                />
               </Group>
               <Group title={t('host.time')}>
                 {TIMES.map((tm) => (
@@ -359,6 +381,22 @@ function HostForm({ editId, initial }: { editId?: string; initial: Draft }) {
                     onPress={() => patch({ time: tm })}
                   />
                 ))}
+                <Chip
+                  label={
+                    d.time && !TIMES.includes(d.time)
+                      ? formatTime(istIso('2026-01-01', d.time))
+                      : t('host.otherTime')
+                  }
+                  icon="clock-edit-outline"
+                  selected={!!d.time && !TIMES.includes(d.time)}
+                  onPress={() =>
+                    picker.open({
+                      mode: 'time',
+                      value: new Date(`2026-01-01T${d.time ?? '18:00'}:00`),
+                      onPick: (dt) => patch({ time: hm(dt) }),
+                    })
+                  }
+                />
               </Group>
               <Group title={t('host.duration')}>
                 {DURATIONS.map((m) => (
@@ -370,6 +408,32 @@ function HostForm({ editId, initial }: { editId?: string; initial: Draft }) {
                   />
                 ))}
               </Group>
+              <Card>
+                <View style={styles.row}>
+                  <View style={{ flex: 1 }}>
+                    <Text variant="title">{t('host.customDuration')}</Text>
+                    <Text variant="caption" color="body">
+                      {formatDuration(d.duration, t)}
+                    </Text>
+                  </View>
+                  <IconButton
+                    icon="minus"
+                    accessibilityLabel="−15"
+                    size={52}
+                    onPress={() => patch({ duration: Math.max(15, d.duration - 15) })}
+                  />
+                  <Text variant="h2" style={{ minWidth: 56, textAlign: 'center' }}>
+                    {d.duration}
+                  </Text>
+                  <IconButton
+                    icon="plus"
+                    accessibilityLabel="+15"
+                    variant="ink"
+                    size={52}
+                    onPress={() => patch({ duration: Math.min(600, d.duration + 15) })}
+                  />
+                </View>
+              </Card>
             </View>
           </FadeInRise>
         )}
@@ -400,17 +464,26 @@ function HostForm({ editId, initial }: { editId?: string; initial: Draft }) {
                       icon="minus"
                       accessibilityLabel="−5"
                       size={52}
-                      onPress={() => patch({ seats: Math.max(5, d.seats - 5) })}
+                      onPress={() => patch({ seats: Math.max(1, d.seats - 5) })}
                     />
-                    <Text variant="number" style={{ minWidth: 64, textAlign: 'center' }}>
-                      {d.seats}
-                    </Text>
+                    <TextInput
+                      value={String(d.seats)}
+                      onChangeText={(v) => {
+                        const n = Number(v.replace(/\D/g, '').slice(0, 4));
+                        patch({ seats: Math.min(5000, n) });
+                      }}
+                      onBlur={() => patch({ seats: Math.max(1, d.seats) })}
+                      keyboardType="number-pad"
+                      selectTextOnFocus
+                      accessibilityLabel={t('booking.seats')}
+                      style={styles.seatInput}
+                    />
                     <IconButton
                       icon="plus"
                       accessibilityLabel="+5"
                       variant="ink"
                       size={52}
-                      onPress={() => patch({ seats: d.seats + 5 })}
+                      onPress={() => patch({ seats: Math.min(5000, d.seats + 5) })}
                     />
                   </View>
                 </View>
@@ -615,6 +688,7 @@ function HostForm({ editId, initial }: { editId?: string; initial: Draft }) {
           />
         )}
       </BottomSheet>
+      {picker.element}
     </ArtistScreen>
   );
 }
@@ -637,6 +711,17 @@ const styles = StyleSheet.create({
   scroll: { padding: spacing.md, gap: spacing.lg },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  seatInput: {
+    minWidth: 72,
+    minHeight: 52,
+    textAlign: 'center',
+    fontSize: 26,
+    fontFamily: 'DMSans_800ExtraBold',
+    color: colors.ink,
+    borderRadius: radius.md,
+    backgroundColor: colors.sand,
+    paddingHorizontal: spacing.sm,
+  },
   photoBox: {
     width: '100%',
     aspectRatio: 4 / 3,

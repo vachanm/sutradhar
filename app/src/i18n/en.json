@@ -413,7 +413,11 @@
       "price": "Seats and price",
       "photo": "Photo and words",
       "preview": "Check and publish"
-    }
+    },
+    "otherDate": "Other date",
+    "otherTime": "Other time",
+    "customDuration": "Any length",
+    "hoursMinutes": "{{h}} h {{m}} min"
   },
   "manage": {
     "bookings_one": "{{count}} booking",
@@ -493,5 +497,43 @@
     },
     "skip": "Skip",
     "stop": "Stop"
+  },
+  "artForms": {
+    "search": "Search {{count}}+ art forms",
+    "searchLabel": "Search art forms",
+    "noMatch": "No art form matches that.",
+    "add": "Add “{{name}}”",
+    "addHint": "Not in the list? Add it as a new art form.",
+    "kind": "What kind of art form is it?",
+    "added": "Added {{name}}",
+    "max": "You can pick up to {{count}}.",
+    "cat": {
+      "dance": "Dance",
+      "theatre": "Theatre",
+      "ritual": "Ritual",
+      "martial": "Martial arts",
+      "drums": "Drums",
+      "music": "Music",
+      "puppetry": "Puppetry",
+      "story": "Storytelling",
+      "painting": "Painting",
+      "craft": "Craft",
+      "walk": "Walks"
+    }
+  },
+  "notify": {
+    "title": "Notifications",
+    "unread_one": "1 new notification",
+    "unread_other": "{{count}} new notifications",
+    "empty": "No notifications yet",
+    "emptyBody": "Bookings, deals and reminders will appear here.",
+    "justNow": "Just now",
+    "minAgo_one": "1 min ago",
+    "minAgo_other": "{{count}} min ago",
+    "hAgo_one": "1 hour ago",
+    "hAgo_other": "{{count}} hours ago",
+    "dAgo_one": "1 day ago",
+    "dAgo_other": "{{count}} days ago",
+    "dealPrice": "Deal price"
   }
 }

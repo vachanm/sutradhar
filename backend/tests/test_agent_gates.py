@@ -227,3 +227,24 @@ async def test_publish_already_live_show_is_not_an_error(conn, artist):
     llm = FakeLLM([call("publish_show", show_id=show_id), LLMReply(text="It is already live.")])
     res = await run_turn(conn, artist, "publish it again", lang="en", provider=llm)
     assert res.reply == "It is already live."
+
+
+async def test_any_catalogue_art_form_by_name(conn, artist):
+    from app.agent.tools import Ctx, resolve_art_form
+
+    ctx = Ctx(conn=conn, artist=artist, lang="en", session_id=None, provider=FakeLLM([]))
+    assert await resolve_art_form(ctx, "Theyyam") == "theyyam"
+    assert await resolve_art_form(ctx, "theyam") == "theyyam"  # close spelling
+    assert await resolve_art_form(ctx, "kathakali") == "kathakali"
+    assert await resolve_art_form(ctx, "not an art form at all") is None
+
+    llm = FakeLLM(
+        [
+            call("create_show", date=in_days(4), time="19:15", venue_name="Mazhavil hall",
+                 seats=40, price=300, art_form="Theyyam", duration_min=150),
+            LLMReply(text="Draft ready."),
+        ]
+    )  # fmt: skip
+    res = await run_turn(conn, artist, "Theyyam show", lang="en", provider=llm)
+    show = next(c["show"] for c in res.cards if c["type"] == "show")
+    assert show["art_form"] == "theyyam" and show["duration_min"] == 150

@@ -83,15 +83,17 @@ function FiltersBody({ value, onApply }: Props) {
         </ScrollView>
 
         <Group title={t('filters.artForm')}>
-          {(artForms.data ?? []).map((a) => (
-            <Chip
-              key={a.slug}
-              label={a.name}
-              artForm={a.icon}
-              selected={f.artForm === a.slug}
-              onPress={() => patch({ artForm: f.artForm === a.slug ? undefined : a.slug })}
-            />
-          ))}
+          {(artForms.data ?? [])
+            .filter((a) => a.upcoming_shows > 0)
+            .map((a) => (
+              <Chip
+                key={a.slug}
+                label={a.name}
+                artForm={a.icon}
+                selected={f.artForm === a.slug}
+                onPress={() => patch({ artForm: f.artForm === a.slug ? undefined : a.slug })}
+              />
+            ))}
         </Group>
 
         <Group title={t('filters.distance')}>

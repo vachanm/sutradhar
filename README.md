@@ -68,6 +68,8 @@ Hackathon rules allow sandboxed integrations if they are clearly labelled. Every
 | Refunds | Razorpay-paid tickets are refunded through Razorpay's test API; others are marked `refunded`. No real money moves | always TEST MODE |
 | Location | Tourists can pick a demo place (Munnar, Kochi, Udupi, Mysuru) instead of GPS, so the Munnar demo works anywhere | in-app |
 | Payouts | Artist payouts and troupe splits are recorded as TEST MODE payouts; no bank transfer happens | always TEST MODE |
+| Push notifications | In **Expo Go** the app polls `/notifications` every 20 s and shows new alerts as local phone notifications (remote push needs a development build on Android since SDK 53). In a development/APK build with Firebase credentials, the backend sends real Expo push | automatic |
+| Proactive jobs | Run on a timer by the backend; Developer tools → *Proactive agent* (or `POST /dev/jobs/{name}?window_h=12`) runs one now so the demo works at any time of day | `JOBS_ENABLED` (backend) |
 | Demo data | Fictional troupes, venues, people and phone numbers (`+91 90000 00xxx`); `POST /dev/reset` restores them | `DEMO_MODE=true` (backend) |
 
 ## Demo accounts (TEST MODE)
@@ -95,6 +97,20 @@ Real, not simulated: speech-to-text, the assistant and text-to-speech all call *
 - **Memory**: the agent remembers each artist's usual venue, show time, seats and price (`agent_memory`).
 - **Read aloud**: the speaker button on artist screens sends that screen's summary to `POST /voice/tts`.
 - **Voice-filled forms**: "Say it instead" on Host a show and "Answer by voice" in artist sign-up use `POST /agent/extract-voice`; the artist always checks the filled form before saving.
+
+## Proactive agent (Phase 6)
+
+The backend runs these with APScheduler (`app/jobs/`); each is idempotent, so a message is never sent twice.
+
+| Job | When | What happens |
+|---|---|---|
+| Unsold seats | every 5 min | Shows starting within 2 h with < 70% sold → the artist is asked (one show at a time) to offer a deal, e.g. ₹400 → ₹300. Nothing changes until they say or tap **yes**; then customers whose phone is browsing within 60 km get "Last-minute deal near you". |
+| Reminders | every 5 min | Artist 24 h and 2 h before their show; customers 1 h before. |
+| Payment follow-up | daily 9:30 IST | Unpaid balances on private bookings: organiser reminded on day 3, 7 and 14; day 14 also tells the artist. |
+| Weekly summary | Mondays 8:00 IST | Spoken earnings + bookings recap for each artist. |
+| Events | instantly | Booking confirmed (customer + artist), show cancelled (refund + a similar show to try). |
+
+Every notification is stored in the reader's language (Sarvam translate) and has a play button that reads it aloud.
 
 ## Razorpay test payments
 

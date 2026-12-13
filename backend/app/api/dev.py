@@ -37,3 +37,16 @@ async def demo_accounts(conn: Conn) -> list[dict[str, Any]]:
                     p.phone <> '+919000000201', p.role, p.phone"""
     )
     return await cur.fetchall()
+
+
+@router.post("/jobs/{name}")
+async def run_job(name: str, window_h: float = 12) -> dict[str, Any]:
+    """Run a proactive job now (demo + testing). `window_h` widens the unsold-seats look-ahead
+    so the demo works at any time of day."""
+    _require_demo()
+    from app.jobs import scheduler
+
+    if name not in scheduler.JOB_NAMES:
+        raise AppError(404, "not_found", "No such job.")
+    kw = {"window_h": window_h} if name == "unsold_seats" else {}
+    return {"job": name, "done": await scheduler.run(name, **kw)}

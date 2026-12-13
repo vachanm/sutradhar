@@ -11,6 +11,7 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 
 import { currentLanguage } from '@/i18n';
+import type { LanguageCode } from '@/lib/languages';
 
 import { ApiError, apiPost, apiUpload } from './api';
 import { config } from './config';
@@ -127,11 +128,11 @@ export function useSpeaker() {
   }, []);
 
   const toggle = useCallback(
-    (text: string) => {
+    (text: string, language?: LanguageCode) => {
       if (state !== 'idle') {
         stopPlayback();
         setState('idle');
-      } else speak(text);
+      } else speak(text, language);
     },
     [speak, state],
   );

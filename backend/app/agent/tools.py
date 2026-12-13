@@ -139,6 +139,27 @@ def parse_when(d: str | None, t: str | None) -> datetime:
         raise AppError(400, "bad_datetime", "Need a date (YYYY-MM-DD) and time (HH:MM).") from e
 
 
+async def resolve_art_form(ctx: Ctx, said: str | None) -> str | None:
+    """A slug or a spoken/typed name (any language we store) → catalogue slug."""
+    if not said:
+        return None
+    cur = await ctx.conn.execute(
+        """select slug, name from public.art_forms
+           where slug = %(s)s or lower(name->>'en') = lower(%(s)s)
+              or exists (select 1 from jsonb_each_text(name) j where lower(j.value) = lower(%(s)s))
+           limit 1""",
+        {"s": said.strip()},
+    )
+    hit = await cur.fetchone()
+    if hit:
+        return hit["slug"]
+    cur = await ctx.conn.execute("select slug, name->>'en' as en from public.art_forms")
+    rows = await cur.fetchall()
+    names = {r["en"].lower(): r["slug"] for r in rows if r["en"]}
+    close = difflib.get_close_matches(said.strip().lower(), list(names), n=1, cutoff=0.8)
+    return names[close[0]] if close else None
+
+
 async def art_form_name(ctx: Ctx, slug: str) -> str:
     cur = await ctx.conn.execute("select name from public.art_forms where slug = %s", (slug,))
     row = await cur.fetchone()
@@ -387,12 +408,8 @@ async def create_show(ctx: Ctx, a: dict[str, Any]) -> dict[str, Any]:
     mem = await get_memory(ctx.conn, ctx.artist["artist_id"])
     usual = mem.get("usual_show") or {}
     profile = await artist_api._artist_out(ctx.conn, ctx.artist["artist_id"])
-    art = (
-        a.get("art_form")
-        if a.get("art_form") in [f["slug"] for f in profile["art_forms"]]
-        else None
-    )
-    art = art or profile["art_forms"][0]["slug"]
+    # Any art form in the catalogue (by slug or name); else the artist's main one.
+    art = await resolve_art_form(ctx, a.get("art_form")) or profile["art_forms"][0]["slug"]
     starts = parse_when(a.get("date"), a.get("time") or usual.get("start"))
     if starts < datetime.now(UTC) + timedelta(minutes=30):
         return {"error": "time_in_past", "hint": "Ask for a future date and time."}

@@ -19,6 +19,22 @@ export default function DevStatus() {
   const qc = useQueryClient();
   const [resetting, setResetting] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [runningJob, setRunningJob] = useState<string | null>(null);
+
+  const runJob = async (job: string) => {
+    setRunningJob(job);
+    try {
+      const r = await apiPost<{ done: number }>(`/dev/jobs/${job}?window_h=12`);
+      toast.show({
+        message: r.done ? `${job}: ${r.done} sent` : `${job}: nothing due right now`,
+        icon: r.done ? 'check-circle' : 'information-outline',
+      });
+    } catch (e) {
+      toast.show({ message: e instanceof Error ? e.message : 'Job failed', icon: 'alert' });
+    } finally {
+      setRunningJob(null);
+    }
+  };
   const health = useQuery({
     queryKey: ['health'],
     queryFn: () => apiGet<Health>('/health'),
@@ -130,6 +146,35 @@ export default function DevStatus() {
               onPress={() => setConfirmReset(true)}
             />
           )}
+        </Card>
+
+        <Card>
+          <Text variant="h2">Proactive agent</Text>
+          <Text variant="body" color="body" style={{ marginVertical: spacing.sm }}>
+            These run by themselves (unsold seats and reminders every 5 minutes, payment
+            follow-ups daily, the summary on Mondays). Run one now for the demo.
+          </Text>
+          <View style={{ gap: spacing.sm }}>
+            {(
+              [
+                ['unsold_seats', 'Unsold seats → offer a deal', 'lightning-bolt'],
+                ['reminders', 'Show reminders', 'clock-outline'],
+                ['payment_followups', 'Payment follow-ups', 'cash-clock'],
+                ['weekly_summary', 'Weekly summary', 'chart-box-outline'],
+              ] as const
+            ).map(([job, label, icon]) => (
+              <Button
+                key={job}
+                label={label}
+                icon={icon}
+                showIcon
+                variant="secondary"
+                fullWidth
+                loading={runningJob === job}
+                onPress={() => runJob(job)}
+              />
+            ))}
+          </View>
         </Card>
 
         <Card>

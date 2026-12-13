@@ -34,6 +34,7 @@ import {
 } from '@/features/customer/filters';
 import { FiltersSheet } from '@/features/customer/FiltersSheet';
 import { LocationSheet } from '@/features/customer/LocationSheet';
+import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { ShowsMap } from '@/features/customer/ShowsMap';
 import { formatShowTime } from '@/lib/datetime';
 import { friendlyError } from '@/lib/errors';
@@ -132,6 +133,7 @@ export default function Explore() {
             </Text>
           </View>
         </Pressable>
+        <NotificationBell />
         <IconButton
           icon={mode === 'list' ? 'map-outline' : 'view-agenda-outline'}
           variant="soft"
@@ -179,7 +181,10 @@ export default function Explore() {
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.cats}>
-      {[{ slug: '', name: t('explore.all'), icon: 'all' }, ...(artForms.data ?? [])].map((f) => {
+      {[
+        { slug: '', name: t('explore.all'), icon: 'all' },
+        ...(artForms.data ?? []).filter((f) => f.upcoming_shows > 0),
+      ].map((f) => {
         const on = (filters.artForm ?? '') === f.slug;
         return (
           <Pressable
@@ -190,7 +195,11 @@ export default function Explore() {
             style={styles.cat}>
             <View style={[styles.catDisc, on && styles.catDiscOn]}>
               {f.slug ? (
-                <ArtFormIcon slug={f.icon || f.slug} size={28} color={on ? colors.white : colors.ink} />
+                <ArtFormIcon
+                  slug={f.icon || f.slug}
+                  size={28}
+                  color={on ? colors.white : colors.ink}
+                />
               ) : (
                 <Icon name="view-grid-outline" size={26} color={on ? 'white' : 'ink'} />
               )}
@@ -219,10 +228,7 @@ export default function Explore() {
       {categories}
 
       <View style={styles.pad}>
-        <SectionHeader
-          title={t('explore.tonightNear')}
-          subtitle={t('explore.tonightSub')}
-        />
+        <SectionHeader title={t('explore.tonightNear')} subtitle={t('explore.tonightSub')} />
       </View>
       {tonight.isLoading ? (
         <View style={styles.pad}>
@@ -484,7 +490,12 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     marginVertical: spacing.sm,
   },
-  listPad: { padding: spacing.md, paddingBottom: spacing.xxl, backgroundColor: colors.paper, flexGrow: 1 },
+  listPad: {
+    padding: spacing.md,
+    paddingBottom: spacing.xxl,
+    backgroundColor: colors.paper,
+    flexGrow: 1,
+  },
   resultsHead: {
     flexDirection: 'row',
     justifyContent: 'space-between',

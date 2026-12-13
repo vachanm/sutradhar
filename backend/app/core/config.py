@@ -40,6 +40,8 @@ class Settings(BaseSettings):
     sarvam_fallback_model: str = "glm5.3-flash"
     stt_model: str = "saaras:v4"
     tts_model: str = "bulbul:v4-flash"
+    # Proactive agent jobs (APScheduler). Off in tests.
+    jobs_enabled: bool = True
     llm_provider: str = "sarvam"  # sarvam | anthropic
     anthropic_api_key: str = ""
     anthropic_model: str = "claude-opus-5-5"

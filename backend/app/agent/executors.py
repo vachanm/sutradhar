@@ -57,7 +57,10 @@ async def offer_discount(conn: Conn, artist: dict[str, Any], a: dict[str, Any]) 
     row = await cur.fetchone()
     if not row:
         raise AppError(409, "deal_not_possible", "That discount can't be applied to this show.")
-    return {"deal_active": True, **row}
+    from app.jobs.proactive import announce_deal
+
+    told = await announce_deal(conn, row["id"])
+    return {"deal_active": True, **row, "customers_told": told}
 
 
 async def request_payout(conn: Conn, artist: dict[str, Any], a: dict[str, Any]) -> dict[str, Any]:

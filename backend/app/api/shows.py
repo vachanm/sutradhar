@@ -288,4 +288,7 @@ async def cancel_show(show_id: UUID, artist: Artist, conn: Conn) -> dict[str, An
         await _audit(
             conn, artist["id"], "show.cancel", {"show_id": str(show_id), "refunds": len(refunded)}
         )
+    from app.jobs.proactive import show_cancelled
+
+    await show_cancelled(conn, show_id)
     return await _owner_view(conn, show_id)

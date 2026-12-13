@@ -16,6 +16,7 @@ import { PLACES, currentCoords, type Coords, type PlaceKey } from '@/lib/locatio
 import { useMode } from '@/lib/mode';
 import { useArtForms } from '@/lib/queries';
 import { spacing } from '@/lib/theme';
+import { ArtFormPicker } from '@/features/artist/ArtFormPicker';
 import { useSpeaker } from '@/lib/voice';
 
 const RADII = [25, 50, 100, 250, 500];
@@ -84,12 +85,18 @@ export default function ArtistSetup() {
         setTroupe(list[0]);
         break;
       case 'art_forms': {
+        // Exact name match first; otherwise a long-enough word inside the name.
         const slugs = (artForms.data ?? [])
           .filter((a) =>
-            list.some((w) =>
-              [a.slug, a.name].some((x) => norm(x).includes(norm(w)) || norm(w).includes(norm(x))),
-            ),
+            list.some((w) => {
+              const n = norm(a.name);
+              const s = norm(w);
+              return (
+                n === s || norm(a.slug) === s || (s.length >= 5 && (n.includes(s) || s.includes(n)))
+              );
+            }),
           )
+          .slice(0, 6)
           .map((a) => a.slug);
         if (slugs.length) setForms((f) => [...new Set([...f, ...slugs])]);
         break;
@@ -246,17 +253,10 @@ export default function ArtistSetup() {
           icon="account-group"
         />
 
-        <Section title={t('artistSetup.artForms')}>
-          {(artForms.data ?? []).map((a) => (
-            <Chip
-              key={a.slug}
-              label={a.name}
-              artForm={a.icon}
-              selected={forms.includes(a.slug)}
-              onPress={() => setForms((f) => toggle(f, a.slug))}
-            />
-          ))}
-        </Section>
+        <View style={{ gap: spacing.sm }}>
+          <Text variant="title">{t('artistSetup.artForms')}</Text>
+          <ArtFormPicker value={forms} onChange={(f) => setForms(f)} multiple max={6} />
+        </View>
 
         <Card>
           <View style={styles.row}>
