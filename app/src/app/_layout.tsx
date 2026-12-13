@@ -1,4 +1,4 @@
-import { QueryClientProvider } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { NetworkBar } from '@/components/NetworkBar';
 import { SplashOverlay } from '@/components/splash-overlay';
 import { ToastProvider } from '@/components/ui';
 import { currentLanguage, restoreLanguage } from '@/i18n';
@@ -14,7 +15,7 @@ import { useAuth } from '@/lib/auth';
 import { coreFonts, loadAllScriptFontsInBackground, loadScriptFonts } from '@/lib/fonts';
 import { languageInfo } from '@/lib/languages';
 import { useNotificationsRuntime } from '@/lib/notifications';
-import { queryClient } from '@/lib/query';
+import { PERSIST_MAX_AGE, persister, queryClient } from '@/lib/query';
 import { colors } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -43,7 +44,9 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <QueryClientProvider client={queryClient}>
+        <PersistQueryClientProvider
+          client={queryClient}
+          persistOptions={{ persister, maxAge: PERSIST_MAX_AGE, buster: 'v1' }}>
           <ToastProvider>
             <StatusBar style="dark" />
             <Stack
@@ -54,9 +57,10 @@ export default function RootLayout() {
               }}
             />
             <NotificationsRuntime />
+            <NetworkBar />
             <SplashOverlay />
           </ToastProvider>
-        </QueryClientProvider>
+        </PersistQueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

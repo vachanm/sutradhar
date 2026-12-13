@@ -1,6 +1,7 @@
 import { File } from 'expo-file-system';
 
 import { config } from './config';
+import { useNetStatus } from './netStatus';
 
 /** Error from the API, with a machine code the UI maps to a translated message. */
 export class ApiError extends Error {
@@ -33,11 +34,19 @@ type Options = {
   timeoutMs?: number;
 };
 
-/** fetch wrapper: JSON, auth header, timeout, friendly errors. Retries/offline queue arrive in Phase 9. */
-export async function api<T>(path: string, opts: Options = {}): Promise<T> {
-  const { method = 'GET', body, timeoutMs = 10_000 } = opts;
+const SLOW_MS = 4_000;
+const RETRY_STATUS = new Set([502, 503, 504]);
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function once<T>(path: string, method: string, body: unknown, timeoutMs: number): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  // A request that takes a while (free server waking up) shows "Waking up the server…".
+  let slow = false;
+  const slowTimer = setTimeout(() => {
+    slow = true;
+    useNetStatus.getState().slowStart();
+  }, SLOW_MS);
   let res: Response;
   try {
     res = await fetch(`${config.apiUrl}${path}`, {
@@ -54,6 +63,8 @@ export async function api<T>(path: string, opts: Options = {}): Promise<T> {
     throw new ApiError('network', 'Could not reach the server');
   } finally {
     clearTimeout(timer);
+    clearTimeout(slowTimer);
+    if (slow) useNetStatus.getState().slowEnd();
   }
 
   const data = await res.json().catch(() => null);
@@ -64,6 +75,30 @@ export async function api<T>(path: string, opts: Options = {}): Promise<T> {
     throw new ApiError(code ?? 'generic', message ?? 'Request failed', res.status, extra);
   }
   return data as T;
+}
+
+/**
+ * fetch wrapper: JSON, auth header, timeout, friendly errors (CLAUDE.md §4.10).
+ * Reads retry with backoff on network errors and 502/503/504 (a sleeping free server);
+ * writes never retry by themselves, so nothing is booked or paid twice.
+ */
+export async function api<T>(path: string, opts: Options = {}): Promise<T> {
+  const { method = 'GET', body, timeoutMs = 25_000 } = opts;
+  const attempts = method === 'GET' ? 3 : 1;
+  let last: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      // The first try of a read gets extra time: a free server can take ~1 min to wake.
+      return await once<T>(path, method, body, i === 0 && method === 'GET' ? 70_000 : timeoutMs);
+    } catch (e) {
+      last = e;
+      const retryable =
+        e instanceof ApiError && (e.code === 'network' || RETRY_STATUS.has(e.status ?? 0));
+      if (!retryable || i === attempts - 1) break;
+      await sleep(800 * 2 ** i);
+    }
+  }
+  throw last;
 }
 
 /** Multipart upload (photos, voice) with the session token. */

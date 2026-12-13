@@ -131,6 +131,21 @@ Every notification is stored in the reader's language (Sarvam translate) and has
 - **Report a show**: flag icon on the event page; three different reports hide the show until it is reviewed in Developer tools (dismiss, or remove = cancel + refunds).
 - Kala Mitra helper mode was dropped by the team.
 
+## Hosting the backend (Render, free plan)
+
+`render.yaml` + `backend/Dockerfile` (Python 3.13, ffmpeg, the demo seed baked in). Render → **New → Blueprint** → this repo; enter the secret values (same names as `backend/.env.example`) in the Render dashboard — never in git. The free plan sleeps after 15 minutes without traffic and takes ~1 minute to wake; the app shows "Waking up the server…" and retries reads. A free uptime monitor hitting `/health` every 5 minutes keeps it awake (within Render's monthly free hours).
+
+## Android APK (EAS Build)
+
+- `app/eas.json`: profile **preview** builds an installable APK (`buildType: apk`, internal distribution). `EXPO_PUBLIC_API_URL` (the public Render URL) is set there — it is not a secret.
+- `app/app.config.js` adds the `react-native-maps` plugin with `GOOGLE_MAPS_ANDROID_API_KEY` from an **EAS environment variable** (`eas env:create … --visibility sensitive`), so the key never enters git.
+- Build: `cd app && npx eas-cli@latest build --profile preview --platform android` → EAS prints a download link / QR to install the APK.
+- Real push notifications (Firebase) are not set up yet: the APK shows alerts in-app while open, like Expo Go.
+
+## Offline and slow networks
+
+Reads retry with backoff; the last data you saw is kept on the phone for a day; a status pill shows "offline" or "waking up the server". Low-risk changes made offline (save a show, follow, review, mark notifications read) are sent automatically when the phone is back online; payments and approvals never queue. The door scanner and voice recordings already work offline (Phases 4–5).
+
 ## Razorpay test payments
 
 Use Razorpay's test details on the checkout page: card `4111 1111 1111 1111`, any future expiry, any CVV (then tap **Success** on the test bank page), or UPI ID `success@razorpay`.

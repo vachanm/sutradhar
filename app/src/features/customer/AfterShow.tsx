@@ -18,10 +18,11 @@ import {
   useToast,
 } from '@/components/ui';
 import { currentLanguage } from '@/i18n';
-import { ApiError, apiGet, apiPost, api } from '@/lib/api';
+import { ApiError, apiGet, apiPost } from '@/lib/api';
 import { friendlyError } from '@/lib/errors';
 import { formatINR } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
+import { sendOrQueue } from '@/lib/outbox';
 import { colors, radius, spacing } from '@/lib/theme';
 
 const TIPS = [50, 100, 200, 500];
@@ -118,7 +119,9 @@ export function AfterShow({
 
   const toggleFollow = async () => {
     try {
-      await api(`/artists/${artistId}/follow`, { method: following ? 'DELETE' : 'POST' });
+      const r = await sendOrQueue(`/artists/${artistId}/follow`, following ? 'DELETE' : 'POST');
+      if (r === 'queued')
+        toast.show({ message: t('offline.willSend'), icon: 'cloud-upload-outline' });
       haptic.tap();
       qc.invalidateQueries({ queryKey: ['follows'] });
     } catch (e) {

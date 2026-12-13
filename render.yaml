@@ -1,0 +1,39 @@
+# Render Blueprint: the Sutradhar API (free plan, Docker). Secrets are entered in the
+# Render dashboard (sync: false) — never in this file.
+services:
+  - type: web
+    name: sutradhar-api
+    runtime: docker
+    plan: free
+    region: singapore          # close to the Supabase project (ap-southeast-1)
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "true"
+      - key: DEMO_OTP
+        value: "true"
+      - key: JOBS_ENABLED
+        value: "true"
+      - key: LLM_PROVIDER
+        value: sarvam
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: APP_JWT_SECRET
+        sync: false
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false

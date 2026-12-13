@@ -15,7 +15,7 @@ import {
   Text,
   type IconName,
 } from '@/components/ui';
-import { apiPost } from '@/lib/api';
+import { sendOrQueue } from '@/lib/outbox';
 import type { LanguageCode } from '@/lib/languages';
 import { useMode } from '@/lib/mode';
 import { openNotification, useInbox, type AppNotification } from '@/lib/notifications';
@@ -51,7 +51,7 @@ export default function NotificationsScreen() {
   useEffect(() => {
     if (!unread) return;
     const id = setTimeout(() => {
-      apiPost('/notifications/read', {})
+      sendOrQueue('/notifications/read', 'POST', {})
         .then(() => qc.invalidateQueries({ queryKey: ['notifications'] }))
         .catch(() => {});
     }, 2500);

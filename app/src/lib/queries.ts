@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { currentLanguage } from '@/i18n';
 
-import { api, apiGet } from './api';
+import { apiGet } from './api';
+import { sendOrQueue } from './outbox';
 import { useAuth } from './auth';
 import type {
   ArtForm,
@@ -133,7 +134,7 @@ export function useSaved() {
   });
   const toggle = useMutation({
     mutationFn: ({ id, save }: { id: string; save: boolean }) =>
-      api(`/me/saved/${id}`, { method: save ? 'PUT' : 'DELETE' }),
+      sendOrQueue(`/me/saved/${id}`, save ? 'PUT' : 'DELETE'),
     onMutate: async ({ id, save }) => {
       qc.setQueryData<string[]>(['saved-ids'], (old = []) =>
         save ? [...old, id] : old.filter((x) => x !== id),

@@ -783,5 +783,11 @@
     "scanBody": "They get a small thank-you fee from us. Your price does not change.",
     "applied": "Referred by {{name}}",
     "by": "Referred by {{name}}"
+  },
+  "net": {
+    "offline": "You're offline — showing saved data",
+    "offlineQueued_one": "Offline — 1 change will send when online",
+    "offlineQueued_other": "Offline — {{count}} changes will send when online",
+    "waking": "Waking up the server…"
   }
 }
