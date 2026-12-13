@@ -67,7 +67,11 @@
           "android": {
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
-            "extraProguardRules": "# WorkManager (used by expo-notifications) opens a Room database at app start;\n# R8 must not strip or rename the generated *_Impl classes Room loads by name.\n-keep class * extends androidx.room.RoomDatabase { *; }\n-keep class androidx.work.impl.WorkDatabase { *; }\n-keep class androidx.work.impl.WorkDatabase_Impl { *; }\n-keepnames class androidx.room.**\n-keep class androidx.work.** { *; }"
+            "extraProguardRules": "# WorkManager (used by expo-notifications) opens a Room database at app start;\n# R8 must not strip or rename the generated *_Impl classes Room loads by name.\n-keep class * extends androidx.room.RoomDatabase { *; }\n-keep class androidx.work.impl.WorkDatabase { *; }\n-keep class androidx.work.impl.WorkDatabase_Impl { *; }\n-keepnames class androidx.room.**\n-keep class androidx.work.** { *; }",
+            "buildArchs": [
+              "armeabi-v7a",
+              "arm64-v8a"
+            ]
           }
         }
       ]

@@ -229,6 +229,7 @@ export default function StoryScreen() {
                 player.setPlaybackRate(next);
               }}
               accessibilityRole="button"
+              accessibilityLabel={t('a11y.speed', { rate: `${rate}×` })}
               style={styles.rate}>
               <Text variant="label" weight="bold" color="turmeric">{`${rate}×`}</Text>
             </PressableScale>

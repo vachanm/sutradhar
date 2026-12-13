@@ -155,7 +155,8 @@ export function AfterShow({
                     setStars(n);
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel={`${n}`}
+                  accessibilityLabel={t('a11y.stars', { count: n })}
+                  accessibilityState={{ selected: n <= stars }}
                   hitSlop={6}>
                   <Icon
                     name={n <= stars ? 'star' : 'star-outline'}

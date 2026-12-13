@@ -167,8 +167,29 @@
     "upcoming": "Upcoming shows"
   },
   "time": {
-    "days": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-    "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    "days": [
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+    ],
+    "months": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ],
     "d": "{{count}} d",
     "h": "{{count}} h",
     "m": "{{count}} min"
@@ -789,5 +810,9 @@
     "offlineQueued_one": "Offline — 1 change will send when online",
     "offlineQueued_other": "Offline — {{count}} changes will send when online",
     "waking": "Waking up the server…"
+  },
+  "a11y": {
+    "stars": "{{count}} of 5 stars",
+    "speed": "Playback speed {{rate}}"
   }
 }
