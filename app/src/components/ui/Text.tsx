@@ -17,17 +17,20 @@ export type TextVariant =
   | 'eyebrow'
   | 'number';
 
-const SCALE: Record<TextVariant, { size: number; role: FontRole; weight: FontWeight }> = {
-  display: { size: 34, role: 'display', weight: 'bold' },
-  h1: { size: 26, role: 'display', weight: 'bold' },
-  h2: { size: 20, role: 'display', weight: 'medium' },
-  title: { size: 18, role: 'ui', weight: 'bold' },
-  body: { size: 17, role: 'ui', weight: 'regular' },
-  bodyStrong: { size: 17, role: 'ui', weight: 'bold' },
-  label: { size: 15, role: 'ui', weight: 'medium' },
-  caption: { size: 15, role: 'ui', weight: 'regular' },
-  eyebrow: { size: 13, role: 'ui', weight: 'bold' },
-  number: { size: 34, role: 'display', weight: 'bold' },
+const SCALE: Record<
+  TextVariant,
+  { size: number; role: FontRole; weight: FontWeight; tracking?: number }
+> = {
+  display: { size: 30, role: 'display', weight: 'bold', tracking: -0.8 },
+  h1: { size: 24, role: 'display', weight: 'bold', tracking: -0.5 },
+  h2: { size: 19, role: 'display', weight: 'medium', tracking: -0.3 },
+  title: { size: 17, role: 'ui', weight: 'bold', tracking: -0.1 },
+  body: { size: 16, role: 'ui', weight: 'regular' },
+  bodyStrong: { size: 16, role: 'ui', weight: 'bold' },
+  label: { size: 14, role: 'ui', weight: 'medium' },
+  caption: { size: 14, role: 'ui', weight: 'regular' },
+  eyebrow: { size: 12, role: 'ui', weight: 'bold' },
+  number: { size: 28, role: 'display', weight: 'bold', tracking: -0.6 },
 };
 
 /** Size for a variant. Artist and customer sides share one type scale (team decision, 11 Dec). */
@@ -72,7 +75,7 @@ export function Text({
   const script = detectScript(plainText(children));
   const latin = script === 'latin';
   const family = fontFamilyFor(script, spec.role, weight ?? spec.weight, loaded);
-  const lineHeight = Math.round(size * (latin ? (spec.role === 'display' ? 1.2 : 1.38) : 1.6));
+  const lineHeight = Math.round(size * (latin ? (spec.role === 'display' ? 1.22 : 1.4) : 1.6));
   const isEyebrow = variant === 'eyebrow';
 
   return (
@@ -88,7 +91,7 @@ export function Text({
           lineHeight,
           color: colors[color],
           textAlign: align,
-          letterSpacing: isEyebrow && latin ? 1.4 : undefined,
+          letterSpacing: latin ? (isEyebrow ? 0.9 : spec.tracking) : undefined,
           textTransform: isEyebrow && latin ? 'uppercase' : undefined,
         },
         style,

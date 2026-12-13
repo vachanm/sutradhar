@@ -8,15 +8,24 @@ import { useUIMode } from '@/lib/ui-mode';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'ink' | 'ghostOnDark';
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'outline'
+  | 'ghost'
+  | 'ink'
+  | 'ghostOnDark'
+  | 'light';
 
 type Props = {
   label: string;
   onPress?: () => void;
   variant?: ButtonVariant;
-  /** 'lg' is the default in artist mode (60dp). */
-  size?: 'md' | 'lg';
+  /** 'lg' is the default in artist mode (56dp). */
+  size?: 'sm' | 'md' | 'lg';
+  /** Leading icon. Shown in artist mode (icon + short word, CLAUDE.md §4.5); in customer mode only with `showIcon`. */
   icon?: IconName;
+  showIcon?: boolean;
   iconRight?: IconName;
   loading?: boolean;
   disabled?: boolean;
@@ -28,20 +37,25 @@ type Props = {
 };
 
 const LOOK: Record<ButtonVariant, { bg: string; border: string; fg: ColorToken }> = {
-  primary: { bg: colors.vermilion, border: colors.vermilion, fg: 'paper' },
-  secondary: { bg: 'transparent', border: colors.ink, fg: 'ink' },
+  primary: { bg: colors.vermilion, border: colors.vermilion, fg: 'white' },
+  secondary: { bg: colors.sand, border: colors.sand, fg: 'ink' },
+  outline: { bg: colors.card, border: colors.ink, fg: 'ink' },
   ghost: { bg: 'transparent', border: 'transparent', fg: 'vermilion' },
-  ink: { bg: colors.ink, border: colors.ink, fg: 'paper' },
+  ink: { bg: colors.ink, border: colors.ink, fg: 'white' },
   ghostOnDark: { bg: 'transparent', border: 'transparent', fg: 'turmeric' },
+  light: { bg: colors.card, border: colors.card, fg: 'ink' },
 };
 
-/** Icon + 1–3 word label. Primary actions go full-width at the bottom. */
+const HEIGHT = { sm: 40, md: 50, lg: 56 } as const;
+
+/** Clean, solid booking-app buttons. Primary actions sit full-width at the bottom. */
 export function Button({
   label,
   onPress,
   variant = 'primary',
   size,
   icon,
+  showIcon,
   iconRight,
   loading,
   disabled,
@@ -54,9 +68,10 @@ export function Button({
   const mode = useUIMode();
   const s = size ?? (mode === 'artist' ? 'lg' : 'md');
   const look = LOOK[variant];
-  const height = s === 'lg' ? 60 : 52;
-  const iconSize = s === 'lg' ? 26 : 22;
+  const textOnly = variant === 'ghost' || variant === 'ghostOnDark';
+  const iconSize = s === 'sm' ? 16 : 20;
   const inactive = disabled || loading;
+  const lead = icon && (mode === 'artist' || showIcon) ? icon : undefined;
 
   return (
     <PressableScale
@@ -66,6 +81,7 @@ export function Button({
         onPress?.();
       }}
       disabled={inactive}
+      scaleTo={0.97}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
@@ -74,12 +90,12 @@ export function Button({
       style={[
         styles.base,
         {
-          minHeight: height,
-          backgroundColor: look.bg,
-          borderColor: look.border,
-          paddingHorizontal:
-            variant === 'ghost' || variant === 'ghostOnDark' ? spacing.sm : spacing.lg,
-          opacity: disabled ? 0.45 : 1,
+          minHeight: textOnly ? Math.min(HEIGHT[s], 44) : HEIGHT[s],
+          borderRadius: s === 'sm' ? radius.sm : radius.md,
+          backgroundColor: disabled && !textOnly ? colors.hairline : look.bg,
+          borderColor: disabled && !textOnly ? colors.hairline : look.border,
+          borderWidth: variant === 'outline' ? 1.5 : 0,
+          paddingHorizontal: textOnly ? spacing.xs : s === 'sm' ? spacing.md : spacing.lg,
           alignSelf: fullWidth ? 'stretch' : 'flex-start',
         },
         style,
@@ -88,11 +104,17 @@ export function Button({
         <ActivityIndicator color={colors[look.fg]} />
       ) : (
         <View style={styles.row}>
-          {icon && <Icon name={icon} size={iconSize} color={look.fg} />}
-          <Text variant={s === 'lg' ? 'title' : 'bodyStrong'} color={look.fg} numberOfLines={1}>
+          {lead && <Icon name={lead} size={iconSize} color={disabled ? 'muted' : look.fg} />}
+          <Text
+            variant={s === 'sm' ? 'label' : 'bodyStrong'}
+            weight="bold"
+            color={disabled && !textOnly ? 'muted' : look.fg}
+            numberOfLines={1}>
             {label}
           </Text>
-          {iconRight && <Icon name={iconRight} size={iconSize} color={look.fg} />}
+          {iconRight && (
+            <Icon name={iconRight} size={iconSize} color={disabled ? 'muted' : look.fg} />
+          )}
         </View>
       )}
     </PressableScale>
@@ -100,11 +122,6 @@ export function Button({
 }
 
 const styles = StyleSheet.create({
-  base: {
-    borderRadius: radius.md,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  base: { alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });

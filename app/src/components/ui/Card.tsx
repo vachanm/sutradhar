@@ -4,7 +4,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { PressableScale } from '@/components/motion';
 import { colors, radius, shadow, spacing } from '@/lib/theme';
 
-type Tone = 'card' | 'sand' | 'ink';
+type Tone = 'card' | 'sand' | 'ink' | 'outline';
 
 type Props = {
   children: ReactNode;
@@ -17,9 +17,10 @@ type Props = {
 };
 
 const TONE: Record<Tone, { bg: string; border: string }> = {
-  card: { bg: colors.card, border: colors.hairline },
-  sand: { bg: colors.sand, border: colors.hairline },
-  ink: { bg: colors.ink, border: colors.inkSoft },
+  card: { bg: colors.card, border: 'transparent' },
+  sand: { bg: colors.sand, border: 'transparent' },
+  ink: { bg: colors.ink, border: 'transparent' },
+  outline: { bg: colors.card, border: colors.hairline },
 };
 
 export function Card({
@@ -35,7 +36,7 @@ export function Card({
   const s = [
     styles.base,
     { backgroundColor: t.bg, borderColor: t.border, padding: padded ? spacing.md : 0 },
-    raised && tone !== 'ink' ? shadow.card : null,
+    raised && tone === 'card' ? shadow.card : null,
     style,
   ];
   if (!onPress) return <View style={s}>{children}</View>;
@@ -51,5 +52,5 @@ export function Card({
 }
 
 const styles = StyleSheet.create({
-  base: { borderRadius: radius.md, borderWidth: 1, overflow: 'hidden' },
+  base: { borderRadius: radius.lg, borderWidth: 1, overflow: 'hidden' },
 });

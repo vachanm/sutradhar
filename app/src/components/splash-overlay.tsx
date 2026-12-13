@@ -15,7 +15,7 @@ const HOLD_MS = 700;
 const FADE_MS = 350;
 
 /**
- * Continues the native splash (same ink background + lamp, same size) and
+ * Continues the native splash (same paper background + drum logo, same size) and
  * fades it out, so the themed splash also shows in Expo Go.
  */
 export function SplashOverlay() {
@@ -51,9 +51,9 @@ export function SplashOverlay() {
 const styles = StyleSheet.create({
   overlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: colors.ink,
+    backgroundColor: colors.paper,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  mark: { width: 200, height: 200 },
+  mark: { width: 180, height: 183 },
 });

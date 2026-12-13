@@ -10,9 +10,9 @@ import { Text } from './Text';
 export type BadgeKind = 'verified' | 'testMode' | 'deal' | 'success' | 'warning' | 'neutral';
 
 const LOOK: Record<BadgeKind, { bg: string; fg: ColorToken; border?: string; icon?: IconName }> = {
-  verified: { bg: colors.card, fg: 'brassDark', border: colors.brass },
+  verified: { bg: colors.turmericTint, fg: 'brassDark' },
   testMode: { bg: colors.ink, fg: 'turmeric', icon: 'flask-outline' },
-  deal: { bg: colors.vermilion, fg: 'paper', icon: 'tag-outline' },
+  deal: { bg: colors.vermilion, fg: 'white', icon: 'lightning-bolt' },
   success: { bg: colors.successTint, fg: 'success', icon: 'check-circle-outline' },
   warning: { bg: colors.turmericTint, fg: 'ink', icon: 'alert-outline' },
   neutral: { bg: colors.sand, fg: 'body' },
@@ -49,11 +49,11 @@ export function Badge({ kind, label, icon, style }: Props) {
       accessibilityRole="text"
       accessibilityLabel={text}>
       {kind === 'verified' ? (
-        <BrassShield size={16} />
+        <BrassShield size={14} />
       ) : (
-        iconName && <Icon name={iconName} size={15} color={look.fg} />
+        iconName && <Icon name={iconName} size={13} color={look.fg} />
       )}
-      <Text variant="eyebrow" color={look.fg} numberOfLines={1} style={{ letterSpacing: 0.6 }}>
+      <Text variant="eyebrow" color={look.fg} numberOfLines={1} style={{ letterSpacing: 0.4 }}>
         {text}
       </Text>
     </View>
@@ -65,10 +65,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    gap: 5,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: 4,
-    borderRadius: radius.pill,
+    gap: 4,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
+    borderRadius: radius.xs,
     borderWidth: 1,
   },
 });

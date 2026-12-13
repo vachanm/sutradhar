@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { KolamPattern } from '@/components/motifs';
 import { FadeInRise } from '@/components/motion';
 import {
   Badge,
@@ -14,6 +13,7 @@ import {
   MicButton,
   SeatsRing,
   Skeleton,
+  Logo,
   Text,
 } from '@/components/ui';
 import { AgentHeaderButtons } from '@/features/agent/AgentHeaderButtons';
@@ -64,32 +64,32 @@ export default function ArtistHome() {
             colors={[colors.vermilion]}
           />
         }>
-        <View style={styles.hello}>
-          <KolamPattern color={colors.turmeric} opacity={0.12} size={30} />
-          <View style={styles.helloRow}>
-            <View style={{ flex: 1 }}>
-              <Text variant="caption" color="onDark">
-                {d?.artist.troupe_name ?? ' '}
-              </Text>
-              <Text variant="h1" color="paper">
-                {t('artist.hello', { name: firstName })}
-              </Text>
-            </View>
-            <AgentHeaderButtons readAloud={readAloud} mic={false} />
+        <View style={styles.helloRow}>
+          <Logo kind="mark" height={44} />
+          <View style={{ flex: 1 }}>
+            <Text variant="h1" numberOfLines={1}>
+              {t('artist.hello', { name: firstName })}
+            </Text>
+            <Text variant="caption" color="muted" numberOfLines={1}>
+              {d?.artist.troupe_name ?? ' '}
+            </Text>
           </View>
+          <AgentHeaderButtons readAloud={readAloud} mic={false} />
         </View>
 
-        <Card>
+        <Card tone="ink">
           <View style={styles.micRow}>
             <MicButton
               state="idle"
-              size={84}
+              size={80}
               showLabel={false}
               onPress={() => router.push('/agent?listen=1')}
             />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text variant="title">{t('agent.talk')}</Text>
-              <Text variant="caption" color="body">
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text variant="h2" color="white">
+                {t('agent.talk')}
+              </Text>
+              <Text variant="caption" color="onDark">
                 {t('agent.hint')}
               </Text>
             </View>
@@ -98,9 +98,7 @@ export default function ArtistHome() {
 
         {(waiting.data ?? []).length > 0 && (
           <View style={{ gap: spacing.sm }}>
-            <Text variant="eyebrow" color="vermilion">
-              {t('agent.needsYourOk')}
-            </Text>
+            <Text variant="h2">{t('agent.needsYourOk')}</Text>
             {(waiting.data ?? []).map((a) => (
               <ApprovalCard key={a.id} action={a} />
             ))}
@@ -218,14 +216,7 @@ export default function ArtistHome() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.paper },
   scroll: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xl },
-  hello: {
-    backgroundColor: colors.ink,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    overflow: 'hidden',
-    gap: 2,
-  },
-  helloRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  helloRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 4 },
   micRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   ringRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, marginTop: spacing.md },
   inline: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

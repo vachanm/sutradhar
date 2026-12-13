@@ -27,7 +27,7 @@ export function OtpInput({
   const mode = useUIMode();
   const ref = useRef<ComponentRef<typeof TextInput>>(null);
   const [focused, setFocused] = useState(false);
-  const box = mode === 'artist' ? 54 : 48;
+  const box = mode === 'artist' ? 52 : 48;
   return (
     <Pressable onPress={() => ref.current?.focus()} accessibilityRole="none">
       <View style={styles.row}>
@@ -38,7 +38,8 @@ export function OtpInput({
               key={i}
               style={[
                 styles.box,
-                { width: box, height: box + 10 },
+                { flex: 1, maxWidth: box + 8, height: box + 8 },
+                i < value.length && styles.filled,
                 active && styles.active,
                 error && styles.error,
               ]}>
@@ -67,16 +68,17 @@ export function OtpInput({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 6 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
   box: {
-    borderRadius: radius.sm,
+    borderRadius: radius.md,
     borderWidth: 1.5,
-    borderColor: colors.hairline,
-    backgroundColor: colors.card,
+    borderColor: colors.sand,
+    backgroundColor: colors.sand,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  active: { borderColor: colors.vermilion, borderWidth: 2 },
+  filled: { backgroundColor: colors.card, borderColor: colors.hairline },
+  active: { borderColor: colors.ink, backgroundColor: colors.card, borderWidth: 2 },
   error: { borderColor: colors.error },
   hidden: { position: 'absolute', opacity: 0, width: 1, height: 1 },
 });

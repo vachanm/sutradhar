@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,13 +11,12 @@ import {
   ArtFormPlaceholder,
   Badge,
   Button,
-  Card,
   EmptyState,
   Icon,
   IconButton,
   MapMarker,
   OpenSplitBar,
-  SectionHeader,
+  Scrim,
   Skeleton,
   Text,
   type IconName,
@@ -32,7 +31,7 @@ import { openDirections } from '@/lib/links';
 import { useSearchPoint } from '@/lib/location';
 import { mediaSource } from '@/lib/media';
 import { useSaved, useShow, useStory } from '@/lib/queries';
-import { colors, radius, shadow, spacing, type ColorToken } from '@/lib/theme';
+import { colors, radius, shadow, spacing } from '@/lib/theme';
 
 export default function ShowDetail() {
   const { t } = useTranslation();
@@ -75,9 +74,12 @@ export default function ShowDetail() {
   const artistShare = Math.round((s.effective_price * s.split.artist_percent) / 100);
   const villageShare = Math.round((s.effective_price * s.split.village_percent) / 100);
 
+  const sold = s.seats_total - s.seats_left;
   return (
     <View style={styles.safe}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 120 + insets.bottom }}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 110 + insets.bottom }}
+        showsVerticalScrollIndicator={false}>
         <View>
           {image ? (
             <Image source={image} style={styles.hero} contentFit="cover" transition={250} />
@@ -88,16 +90,19 @@ export default function ShowDetail() {
               style={styles.hero}
             />
           )}
+          <Scrim from={0.35} to={0} style={{ bottom: '60%' }} />
           <View style={[styles.heroBar, { top: insets.top + spacing.sm }]}>
             <IconButton
               icon="arrow-left"
-              variant="onDark"
-              accessibilityLabel="Back"
+              variant="glass"
+              size={44}
+              accessibilityLabel={t('common.back')}
               onPress={() => router.back()}
             />
             <IconButton
               icon={saved ? 'heart' : 'heart-outline'}
-              variant="onDark"
+              variant="glass"
+              size={44}
               accessibilityLabel={saved ? t('detail.saved') : t('detail.save')}
               onPress={() => {
                 haptic.press();
@@ -105,86 +110,96 @@ export default function ShowDetail() {
               }}
             />
           </View>
-          {s.deal_active && <Badge kind="deal" style={styles.dealBadge} />}
         </View>
 
-        <View style={styles.body}>
+        <View style={styles.sheet}>
           <FadeInRise>
             <View style={{ gap: spacing.sm }}>
-              <Text variant="eyebrow" color="vermilion">
-                {s.art_form_name}
-              </Text>
-              <Text variant="h1">{s.title}</Text>
-              <View style={styles.inline}>
-                {s.artist.verified && <BrassShield size={20} />}
-                <Text variant="bodyStrong" style={{ flexShrink: 1 }}>
-                  {s.artist.troupe_name}
-                </Text>
-                {s.artist.verified && <Badge kind="verified" />}
+              <View style={styles.pills}>
+                <Pill icon="drama-masks" label={s.art_form_name} />
+                <Pill icon="timer-outline" label={t('show.minutes', { count: s.duration_min })} />
+                {s.family_friendly && <Pill icon="human-male-female-child" label={t('filters.family')} />}
+                {s.deal_active && <Badge kind="deal" />}
               </View>
-              {s.artist.rating != null && (
-                <View style={styles.inline}>
-                  <Icon name="star" size={18} color="turmeric" />
-                  <Text variant="bodyStrong">{s.artist.rating.toFixed(1)}</Text>
-                  <Text variant="caption" color="muted">
-                    {t('detail.reviews', { count: s.artist.reviews })}
+              <Text variant="display">{s.title}</Text>
+              <View style={styles.troupe}>
+                <View style={styles.troupeAvatar}>
+                  <Text variant="bodyStrong" color="white">
+                    {s.artist.troupe_name.slice(0, 1)}
                   </Text>
                 </View>
-              )}
+                <View style={{ flex: 1 }}>
+                  <View style={styles.inline}>
+                    <Text variant="bodyStrong" numberOfLines={1} style={{ flexShrink: 1 }}>
+                      {s.artist.troupe_name}
+                    </Text>
+                    {s.artist.verified && <BrassShield size={16} />}
+                  </View>
+                  {s.artist.rating != null ? (
+                    <View style={styles.inline}>
+                      <Icon name="star" size={15} color="turmeric" />
+                      <Text variant="label" weight="bold">
+                        {s.artist.rating.toFixed(1)}
+                      </Text>
+                      <Text variant="caption" color="muted">
+                        {t('detail.reviews', { count: s.artist.reviews })}
+                      </Text>
+                    </View>
+                  ) : (
+                    s.artist.verified && (
+                      <Text variant="caption" color="brassDark">
+                        {t('badge.verified')}
+                      </Text>
+                    )
+                  )}
+                </View>
+              </View>
             </View>
           </FadeInRise>
 
-          <Card>
-            <InfoRow icon="calendar-clock" label={t('detail.when')}>
-              {`${formatShowTime(s.starts_at, t)} · ${t('show.minutes', { count: s.duration_min })}`}
-            </InfoRow>
-            <InfoRow icon="map-marker-outline" label={t('detail.venue')}>
-              {[s.venue.name, s.venue.address].filter(Boolean).join(', ')}
-              {s.distance_km != null ? ` · ${t('show.km', { km: s.distance_km })}` : ''}
+          <View style={styles.rule} />
+
+          <View style={{ gap: spacing.md }}>
+            <InfoRow icon="calendar-blank-outline" label={formatShowTime(s.starts_at, t)}>
+              {t('show.minutes', { count: s.duration_min })}
             </InfoRow>
             <InfoRow
-              icon="seat-outline"
-              label={t('booking.seats')}
-              color={soldOut || scarce ? 'vermilion' : 'ink'}>
-              {soldOut ? t('detail.soldOut') : t('detail.seatsLive', { count: s.seats_left })}
-            </InfoRow>
-          </Card>
-
-          <View style={styles.mapBox}>
-            <MapView
-              provider={PROVIDER_GOOGLE}
-              style={StyleSheet.absoluteFill}
-              liteMode
-              customMapStyle={MAP_STYLE}
-              scrollEnabled={false}
-              zoomEnabled={false}
-              pitchEnabled={false}
-              rotateEnabled={false}
-              toolbarEnabled={false}
-              initialRegion={{
-                latitude: s.venue.lat,
-                longitude: s.venue.lng,
-                latitudeDelta: 0.03,
-                longitudeDelta: 0.03,
+              icon="map-marker-outline"
+              label={s.venue.name}
+              action={{
+                label: t('detail.directions'),
+                onPress: () => openDirections(s.venue.lat, s.venue.lng),
               }}>
-              <Marker
-                coordinate={{ latitude: s.venue.lat, longitude: s.venue.lng }}
-                anchor={{ x: 0.5, y: 1 }}>
-                <MapMarker artForm={s.art_form_icon} />
-              </Marker>
-            </MapView>
+              {[s.venue.address, s.distance_km != null ? t('show.km', { km: s.distance_km }) : null]
+                .filter(Boolean)
+                .join(' · ')}
+            </InfoRow>
+            <View style={styles.infoRow}>
+              <View style={styles.infoIcon}>
+                <Icon name="seat-outline" size={20} color="ink" />
+              </View>
+              <View style={{ flex: 1, gap: 6 }}>
+                <Text variant="bodyStrong" color={soldOut || scarce ? 'vermilion' : 'ink'}>
+                  {soldOut ? t('detail.soldOut') : t('detail.seatsLive', { count: s.seats_left })}
+                </Text>
+                <View style={styles.meter}>
+                  <View
+                    style={[
+                      styles.meterFill,
+                      {
+                        width: `${Math.round((sold / Math.max(1, s.seats_total)) * 100)}%`,
+                        backgroundColor: scarce || soldOut ? colors.vermilion : colors.turmeric,
+                      },
+                    ]}
+                  />
+                </View>
+              </View>
+            </View>
           </View>
-          <Button
-            label={t('detail.directions')}
-            icon="directions"
-            variant="secondary"
-            fullWidth
-            onPress={() => openDirections(s.venue.lat, s.venue.lng)}
-          />
 
           {s.description && (
-            <View style={{ gap: spacing.sm }}>
-              <SectionHeader title={t('detail.about')} border={false} />
+            <View style={styles.section}>
+              <Text variant="h2">{t('detail.about')}</Text>
               <Text variant="body" color="body">
                 {s.description}
               </Text>
@@ -192,27 +207,32 @@ export default function ShowDetail() {
           )}
 
           {story.data && story.data.sections.length > 0 && (
-            <View style={{ gap: spacing.sm }}>
-              <SectionHeader eyebrow={t('story.storyMode')} title={t('detail.whatYoullSee')} />
-              {story.data.sections.map((sec, i) => (
-                <View key={sec.id} style={styles.storyRow}>
-                  <View style={styles.storyNum}>
-                    <Text variant="label" color="paper">
-                      {i + 1}
-                    </Text>
+            <View style={styles.section}>
+              <Text variant="h2">{t('detail.whatYoullSee')}</Text>
+              <View>
+                {story.data.sections.map((sec, i) => (
+                  <View key={sec.id} style={styles.storyRow}>
+                    <View style={styles.storyRail}>
+                      <View style={styles.storyNum}>
+                        <Text variant="label" weight="bold" color="white">
+                          {i + 1}
+                        </Text>
+                      </View>
+                      {i < story.data.sections.length - 1 && <View style={styles.storyLine} />}
+                    </View>
+                    <View style={{ flex: 1, paddingBottom: spacing.md }}>
+                      <Text variant="title">{sec.title}</Text>
+                      <Text variant="caption" color="body" numberOfLines={2}>
+                        {sec.text}
+                      </Text>
+                    </View>
                   </View>
-                  <View style={{ flex: 1 }}>
-                    <Text variant="title">{sec.title}</Text>
-                    <Text variant="caption" color="body" numberOfLines={2}>
-                      {sec.text}
-                    </Text>
-                  </View>
-                </View>
-              ))}
+                ))}
+              </View>
               {s.story_languages.length > 0 && (
-                <View style={[styles.inline, { flexWrap: 'wrap' }]}>
-                  <Icon name="headphones" size={18} color="brass" />
-                  <Text variant="caption" color="body">
+                <View style={styles.storyLangs}>
+                  <Icon name="headphones" size={18} color="vermilion" />
+                  <Text variant="label" color="body">
                     {t('detail.storyIn')}
                   </Text>
                   {s.story_languages.map((c) => (
@@ -227,19 +247,67 @@ export default function ShowDetail() {
             </View>
           )}
 
-          {s.accessibility_notes && (
-            <Card tone="sand" raised={false}>
-              <View style={styles.inline}>
-                <Icon name="human-cane" size={20} color="brassDark" />
-                <Text variant="title">{t('detail.accessibility')}</Text>
+          <View style={styles.section}>
+            <Text variant="h2">{t('detail.venue')}</Text>
+            <View style={styles.mapCard}>
+              <View style={styles.mapBox}>
+                <MapView
+                  provider={PROVIDER_GOOGLE}
+                  style={StyleSheet.absoluteFill}
+                  liteMode
+                  customMapStyle={MAP_STYLE}
+                  scrollEnabled={false}
+                  zoomEnabled={false}
+                  pitchEnabled={false}
+                  rotateEnabled={false}
+                  toolbarEnabled={false}
+                  initialRegion={{
+                    latitude: s.venue.lat,
+                    longitude: s.venue.lng,
+                    latitudeDelta: 0.03,
+                    longitudeDelta: 0.03,
+                  }}>
+                  <Marker
+                    coordinate={{ latitude: s.venue.lat, longitude: s.venue.lng }}
+                    anchor={{ x: 0.5, y: 1 }}>
+                    <MapMarker artForm={s.art_form_icon} />
+                  </Marker>
+                </MapView>
               </View>
-              <Text variant="body" color="body" style={{ marginTop: spacing.xs }}>
-                {s.accessibility_notes}
-              </Text>
-            </Card>
+              <View style={styles.mapFoot}>
+                <View style={{ flex: 1 }}>
+                  <Text variant="bodyStrong" numberOfLines={1}>
+                    {s.venue.name}
+                  </Text>
+                  <Text variant="caption" color="muted" numberOfLines={2}>
+                    {s.venue.address}
+                  </Text>
+                </View>
+                <Button
+                  label={t('detail.directions')}
+                  variant="secondary"
+                  size="sm"
+                  icon="directions"
+                  showIcon
+                  onPress={() => openDirections(s.venue.lat, s.venue.lng)}
+                />
+              </View>
+            </View>
+          </View>
+
+          {s.accessibility_notes && (
+            <View style={styles.note}>
+              <Icon name="human-cane" size={22} color="brassDark" />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text variant="title">{t('detail.accessibility')}</Text>
+                <Text variant="body" color="body">
+                  {s.accessibility_notes}
+                </Text>
+              </View>
+            </View>
           )}
 
-          <Card>
+          <View style={styles.splitCard}>
             <OpenSplitBar
               segments={[
                 { label: t('price.artists'), amount: artistShare },
@@ -250,11 +318,11 @@ export default function ShowDetail() {
                 },
               ]}
             />
-          </Card>
+          </View>
         </View>
       </ScrollView>
 
-      <View style={[styles.bar, { paddingBottom: insets.bottom + spacing.sm }]}>
+      <View style={[styles.bar, { paddingBottom: insets.bottom + spacing.sm + 2 }]}>
         <View style={{ flex: 1 }}>
           <View style={styles.inline}>
             <Text variant="h1">{formatINR(s.effective_price)}</Text>
@@ -264,15 +332,15 @@ export default function ShowDetail() {
               </Text>
             )}
           </View>
-          <Text variant="caption" color="body">
+          <Text variant="caption" color="muted">
             {t('show.perPerson')}
           </Text>
         </View>
         <Button
           label={soldOut ? t('detail.soldOut') : t('detail.book')}
-          icon="ticket-outline"
           size="lg"
           disabled={soldOut}
+          style={{ minWidth: 168 }}
           onPress={() => router.push(`/book/${s.id}`)}
         />
       </View>
@@ -280,35 +348,55 @@ export default function ShowDetail() {
   );
 }
 
+function Pill({ icon, label }: { icon: IconName; label: string }) {
+  return (
+    <View style={styles.pill}>
+      <Icon name={icon} size={14} color="body" />
+      <Text variant="label" color="body">
+        {label}
+      </Text>
+    </View>
+  );
+}
+
 function InfoRow({
   icon,
   label,
-  color = 'ink',
+  action,
   children,
 }: {
   icon: IconName;
   label: string;
-  color?: ColorToken;
-  children: React.ReactNode;
+  action?: { label: string; onPress: () => void };
+  children?: React.ReactNode;
 }) {
   return (
     <View style={styles.infoRow}>
-      <Icon name={icon} size={22} color="vermilion" />
-      <View style={{ flex: 1 }}>
-        <Text variant="caption" color="muted">
-          {label}
-        </Text>
-        <Text variant="bodyStrong" color={color}>
-          {children}
-        </Text>
+      <View style={styles.infoIcon}>
+        <Icon name={icon} size={20} color="ink" />
       </View>
+      <View style={{ flex: 1 }}>
+        <Text variant="bodyStrong">{label}</Text>
+        {children ? (
+          <Text variant="caption" color="muted" numberOfLines={2}>
+            {children}
+          </Text>
+        ) : null}
+      </View>
+      {action && (
+        <Pressable onPress={action.onPress} hitSlop={10} accessibilityRole="button">
+          <Text variant="label" weight="bold" color="vermilion">
+            {action.label}
+          </Text>
+        </Pressable>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.paper },
-  hero: { width: '100%', aspectRatio: 4 / 3, backgroundColor: colors.sand },
+  safe: { flex: 1, backgroundColor: colors.card },
+  hero: { width: '100%', aspectRatio: 1, maxHeight: 420, backgroundColor: colors.ink },
   heroBar: {
     position: 'absolute',
     left: spacing.md,
@@ -316,23 +404,54 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  dealBadge: { position: 'absolute', right: spacing.md, bottom: spacing.md },
-  body: { padding: spacing.md, gap: spacing.lg },
-  inline: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  infoRow: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    paddingVertical: spacing.sm,
-    alignItems: 'center',
+  sheet: {
+    marginTop: -radius.xl,
+    backgroundColor: colors.card,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+    padding: spacing.lg,
+    paddingTop: spacing.lg,
+    gap: spacing.lg,
   },
-  mapBox: {
-    height: 160,
-    borderRadius: radius.md,
-    overflow: 'hidden',
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, alignItems: 'center' },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: radius.pill,
+    backgroundColor: colors.paper,
     borderWidth: 1,
     borderColor: colors.hairline,
   },
-  storyRow: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
+  troupe: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 2 },
+  troupeAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.vermilion,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  inline: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  rule: { height: 1, backgroundColor: colors.hairline },
+  infoRow: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' },
+  infoIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.md,
+    backgroundColor: colors.paper,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  meter: { height: 6, borderRadius: 3, backgroundColor: colors.sand, overflow: 'hidden' },
+  meterFill: { height: '100%', borderRadius: 3 },
+  section: { gap: spacing.sm + 4 },
+  storyRow: { flexDirection: 'row', gap: spacing.md },
+  storyRail: { alignItems: 'center', width: 28 },
   storyNum: {
     width: 28,
     height: 28,
@@ -340,7 +459,38 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 2,
+  },
+  storyLine: { flex: 1, width: 2, backgroundColor: colors.hairline, marginVertical: 4 },
+  storyLangs: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 6,
+    padding: spacing.sm + 4,
+    borderRadius: radius.md,
+    backgroundColor: colors.vermilionTint,
+  },
+  mapCard: {
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    overflow: 'hidden',
+  },
+  mapBox: { height: 150, backgroundColor: colors.sand },
+  mapFoot: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
+  note: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    backgroundColor: colors.turmericTint,
+  },
+  splitCard: {
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    backgroundColor: colors.paper,
+    borderWidth: 1,
+    borderColor: colors.hairline,
   },
   bar: {
     position: 'absolute',
@@ -350,11 +500,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.lg,
     paddingTop: spacing.sm + 4,
     backgroundColor: colors.card,
-    borderTopWidth: 1,
-    borderTopColor: colors.hairline,
-    ...shadow.raised,
+    ...shadow.bar,
   },
 });

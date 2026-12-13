@@ -26,7 +26,7 @@ export const ARTIST_TABS: TabSpec = {
   },
 };
 
-/** Paper tab bar; the active tab is marked by a small vermilion lamp dot (CLAUDE.md §7.5). */
+/** White tab bar: filled vermilion icon + bold label for the active tab, a short bar above it. */
 export function TabBar({
   state,
   emitter,
@@ -63,10 +63,15 @@ export function TabBar({
             <View style={[styles.dot, focused && styles.dotOn]} />
             <Icon
               name={focused ? tab.activeIcon : tab.icon}
-              size={26}
-              color={focused ? 'ink' : 'muted'}
+              size={25}
+              color={focused ? 'vermilion' : 'muted'}
             />
-            <Text variant="label" color={focused ? 'ink' : 'muted'} numberOfLines={1}>
+            <Text
+              variant="caption"
+              weight={focused ? 'bold' : 'medium'}
+              color={focused ? 'ink' : 'muted'}
+              numberOfLines={1}
+              style={{ fontSize: 12, lineHeight: 16 }}>
               {t(tab.label)}
             </Text>
           </Pressable>
@@ -82,9 +87,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderTopWidth: 1,
     borderTopColor: colors.hairline,
-    paddingTop: 4,
   },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 60, gap: 1 },
-  dot: { width: 6, height: 6, borderRadius: 3, marginBottom: 3, backgroundColor: 'transparent' },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 60, gap: 2 },
+  dot: {
+    position: 'absolute',
+    top: 0,
+    width: 28,
+    height: 3,
+    borderBottomLeftRadius: 3,
+    borderBottomRightRadius: 3,
+    backgroundColor: 'transparent',
+  },
   dotOn: { backgroundColor: colors.vermilion },
 });

@@ -1,52 +1,61 @@
 import { useQuery } from '@tanstack/react-query';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   TextInput,
   View,
+  useWindowDimensions,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { KolamPattern, Lamp } from '@/components/motifs';
+import { PressableScale } from '@/components/motion';
 import {
   Badge,
   BottomSheet,
   Button,
-  Card,
-  Chip,
   Icon,
+  IconButton,
   LanguagePicker,
+  Logo,
   OtpInput,
+  Scrim,
   Text,
-  useTypeSize,
+  type IconName,
 } from '@/components/ui';
 import { currentLanguage, setLanguage } from '@/i18n';
 import { apiGet } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { useMode } from '@/lib/mode';
 import { friendlyError } from '@/lib/errors';
 import { haptic } from '@/lib/haptics';
 import { languageInfo } from '@/lib/languages';
+import { mediaSource } from '@/lib/media';
+import { useMode } from '@/lib/mode';
 import { colors, radius, spacing } from '@/lib/theme';
 import type { DemoAccount } from '@/lib/types';
 
-const ROLE_LABEL: Record<DemoAccount['role'], string> = {
-  customer: 'Customer',
-  artist: 'Artist',
-  guide: 'Guide',
-  helper: 'Kala Mitra',
+const ROLE: Record<DemoAccount['role'], { label: string; icon: IconName }> = {
+  customer: { label: 'Customer', icon: 'account-outline' },
+  artist: { label: 'Artist', icon: 'drama-masks' },
+  guide: { label: 'Guide', icon: 'walk' },
+  helper: { label: 'Kala Mitra', icon: 'hand-heart-outline' },
 };
+
+const RESEND_AFTER_S = 30;
 
 const formatPhone = (digits: string) =>
   digits.length > 5 ? `${digits.slice(0, 5)} ${digits.slice(5)}` : digits;
 
 export default function SignIn() {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const requestCode = useAuth((s) => s.requestCode);
   const verifyCode = useAuth((s) => s.verifyCode);
   const [step, setStep] = useState<'phone' | 'code'>('phone');
@@ -54,9 +63,16 @@ export default function SignIn() {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [langOpen, setLangOpen] = useState(false);
+  const [sheet, setSheet] = useState<'lang' | 'demo' | null>(null);
   const [lang, setLang] = useState(currentLanguage());
-  const inputSize = useTypeSize('h1');
+  const [focused, setFocused] = useState(false);
+  const [wait, setWait] = useState(0);
+
+  useEffect(() => {
+    if (wait <= 0) return;
+    const id = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(id);
+  }, [wait]);
 
   const demo = useQuery({
     queryKey: ['demo-accounts'],
@@ -77,6 +93,7 @@ export default function SignIn() {
       await requestCode(`+91${phoneDigits}`);
       setCode('');
       setStep('code');
+      setWait(RESEND_AFTER_S);
     } catch (e) {
       setError(friendlyError(e, t));
     } finally {
@@ -105,76 +122,142 @@ export default function SignIn() {
     }
   };
 
+  const heroH = Math.round(height * (step === 'phone' ? 0.42 : 0.3));
+
   return (
-    <SafeAreaView style={styles.safe}>
+    <View style={styles.root}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <View style={styles.hero}>
-            <KolamPattern color={colors.turmeric} opacity={0.12} size={30} />
-            <View style={styles.heroTop}>
-              <Lamp size={64} />
-              <Chip
-                label={languageInfo(lang).native}
-                icon="translate"
-                onPress={() => setLangOpen(true)}
-              />
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1 }}
+          keyboardShouldPersistTaps="handled"
+          bounces={false}>
+          <View style={{ height: heroH }}>
+            <Image
+              source={mediaSource('asset:kalari-fire-rings')}
+              style={StyleSheet.absoluteFill}
+              contentFit="cover"
+              transition={300}
+            />
+            <Scrim from={0.35} to={0.9} />
+            <View style={[styles.heroTop, { paddingTop: insets.top + spacing.sm }]}>
+              {step === 'code' ? (
+                <IconButton
+                  icon="arrow-left"
+                  variant="glass"
+                  size={44}
+                  accessibilityLabel={t('auth.changeNumber')}
+                  onPress={() => {
+                    setStep('phone');
+                    setError(null);
+                  }}
+                />
+              ) : (
+                <View />
+              )}
+              <PressableScale
+                onPress={() => setSheet('lang')}
+                accessibilityRole="button"
+                accessibilityLabel={t('language.choose')}
+                style={styles.langPill}>
+                <Icon name="translate" size={16} color="white" />
+                <Text variant="label" weight="bold" color="white">
+                  {languageInfo(lang).native}
+                </Text>
+                <Icon name="chevron-down" size={16} color="white" />
+              </PressableScale>
             </View>
-            <Text variant="eyebrow" color="turmeric">
-              Sutradhar
-            </Text>
-            <Text variant="display" color="paper">
-              {t('auth.title')}
-            </Text>
+            <View style={styles.heroBottom}>
+              <Logo kind="lockup" tone="light" height={step === 'phone' ? 62 : 46} />
+              {step === 'phone' && (
+                <Text variant="body" color="white" style={{ opacity: 0.88 }}>
+                  {t('auth.tagline')}
+                </Text>
+              )}
+            </View>
           </View>
 
-          <Card>
+          <View style={[styles.panel, { paddingBottom: insets.bottom + spacing.lg }]}>
             {step === 'phone' ? (
               <View style={styles.form}>
-                <Text variant="title">{t('auth.phoneLabel')}</Text>
-                <View style={styles.phoneRow}>
-                  <View style={styles.prefix}>
-                    <Text variant="h2">+91</Text>
+                <View style={{ gap: spacing.xs }}>
+                  <Text variant="h1">{t('auth.getStarted')}</Text>
+                  <Text variant="body" color="body">
+                    {t('auth.phoneHint')}
+                  </Text>
+                </View>
+
+                <View
+                  style={[
+                    styles.phoneBox,
+                    focused && styles.phoneBoxFocused,
+                    error ? { borderColor: colors.error } : null,
+                  ]}>
+                  <View style={styles.cc}>
+                    <Text variant="bodyStrong">🇮🇳</Text>
+                    <Text variant="bodyStrong">+91</Text>
                   </View>
+                  <View style={styles.divider} />
                   <TextInput
                     value={formatPhone(digits)}
-                    onChangeText={(v) => setDigits(v.replace(/\D/g, '').slice(0, 10))}
+                    onChangeText={(v) => {
+                      setDigits(v.replace(/\D/g, '').slice(0, 10));
+                      if (error) setError(null);
+                    }}
+                    onFocus={() => setFocused(true)}
+                    onBlur={() => setFocused(false)}
                     keyboardType="phone-pad"
                     textContentType="telephoneNumber"
                     autoComplete="tel"
-                    placeholder="98765 43210"
+                    placeholder={t('auth.mobile')}
                     placeholderTextColor={colors.muted}
                     maxLength={11}
                     returnKeyType="done"
                     onSubmitEditing={() => send()}
                     accessibilityLabel={t('auth.phoneLabel')}
-                    style={[styles.phoneInput, { fontSize: inputSize }]}
+                    style={styles.phoneInput}
                   />
                 </View>
-                <Text variant="caption" color="body">
-                  {t('auth.phoneHint')}
-                </Text>
                 {error && <ErrorLine text={error} />}
+
                 <Button
                   label={t('auth.sendCode')}
-                  icon="message-text-outline"
                   size="lg"
                   fullWidth
                   loading={busy}
+                  disabled={digits.length !== 10}
                   onPress={() => send()}
                 />
+
+                <DemoRow onPress={() => setSheet('demo')} label={t('auth.demoAccounts')} />
               </View>
             ) : (
               <View style={styles.form}>
-                <Text variant="title">{t('auth.codeLabel')}</Text>
-                <Text variant="caption" color="body">
-                  {t('auth.codeSentTo', { phone: `+91 ${formatPhone(digits)}` })}
-                </Text>
+                <View style={{ gap: spacing.xs }}>
+                  <Text variant="h1">{t('auth.codeLabel')}</Text>
+                  <View style={styles.sentRow}>
+                    <Text variant="body" color="body">
+                      {t('auth.codeSentTo', { phone: `+91 ${formatPhone(digits)}` })}
+                    </Text>
+                    <Pressable
+                      onPress={() => {
+                        setStep('phone');
+                        setError(null);
+                      }}
+                      hitSlop={10}
+                      accessibilityRole="button">
+                      <Text variant="body" weight="bold" color="vermilion">
+                        {t('auth.edit')}
+                      </Text>
+                    </Pressable>
+                  </View>
+                </View>
                 <OtpInput
                   value={code}
                   onChange={(v) => {
                     setCode(v);
+                    if (error) setError(null);
                     if (v.length === 6) verify(v);
                   }}
                   autoFocus
@@ -184,54 +267,38 @@ export default function SignIn() {
                 {error && <ErrorLine text={error} />}
                 <Button
                   label={t('auth.verify')}
-                  icon="arrow-right"
                   size="lg"
                   fullWidth
                   loading={busy}
                   disabled={code.length !== 6}
                   onPress={() => verify()}
                 />
-                <Button
-                  label={t('auth.changeNumber')}
-                  icon="pencil-outline"
-                  variant="ghost"
-                  onPress={() => {
-                    setStep('phone');
-                    setError(null);
-                  }}
-                />
+                <View style={styles.resend}>
+                  {wait > 0 ? (
+                    <Text variant="label" color="muted">
+                      {t('auth.resendIn', { s: wait })}
+                    </Text>
+                  ) : (
+                    <Pressable onPress={() => send()} hitSlop={10} accessibilityRole="button">
+                      <Text variant="label" weight="bold" color="vermilion">
+                        {t('auth.resend')}
+                      </Text>
+                    </Pressable>
+                  )}
+                </View>
+                <View style={styles.testLine}>
+                  <Badge kind="testMode" />
+                  <Text variant="label" color="body">
+                    {t('auth.demoHint')}
+                  </Text>
+                </View>
               </View>
             )}
-          </Card>
-
-          <Card tone="sand" raised={false}>
-            <View style={styles.testRow}>
-              <Badge kind="testMode" />
-              <Text variant="bodyStrong">{t('auth.demoHint')}</Text>
-            </View>
-            {demo.data && demo.data.length > 0 && (
-              <View style={styles.demoList}>
-                {demo.data.map((a) => (
-                  <Chip
-                    key={a.phone}
-                    label={`${ROLE_LABEL[a.role]} · ${a.troupe_name ?? a.name}`}
-                    icon={
-                      a.role === 'artist' ? 'drama-masks' : a.role === 'guide' ? 'walk' : 'account'
-                    }
-                    onPress={() => {
-                      const d = a.phone.replace('+91', '');
-                      setDigits(d);
-                      send(d);
-                    }}
-                  />
-                ))}
-              </View>
-            )}
-          </Card>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <BottomSheet visible={langOpen} onClose={() => setLangOpen(false)}>
+      <BottomSheet visible={sheet === 'lang'} onClose={() => setSheet(null)}>
         <Text variant="h2">{t('language.choose')}</Text>
         <ScrollView style={{ maxHeight: 460 }}>
           <LanguagePicker
@@ -239,20 +306,70 @@ export default function SignIn() {
             onChange={(c) => {
               setLang(c);
               setLanguage(c);
-              setLangOpen(false);
+              setSheet(null);
             }}
           />
         </ScrollView>
       </BottomSheet>
-    </SafeAreaView>
+
+      <BottomSheet visible={sheet === 'demo'} onClose={() => setSheet(null)}>
+        <View style={styles.testLine}>
+          <Badge kind="testMode" />
+          <Text variant="label" color="body">
+            {t('auth.demoHint')}
+          </Text>
+        </View>
+        <Text variant="h2">{t('auth.demoAccounts')}</Text>
+        <ScrollView style={{ maxHeight: 440 }}>
+          {(demo.data ?? []).map((a) => (
+            <PressableScale
+              key={a.phone}
+              scaleTo={0.98}
+              onPress={() => {
+                const d = a.phone.replace('+91', '');
+                setDigits(d);
+                setSheet(null);
+                send(d);
+              }}
+              accessibilityRole="button"
+              style={styles.demoItem}>
+              <View style={styles.demoIcon}>
+                <Icon name={ROLE[a.role].icon} size={20} color="ink" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text variant="bodyStrong" numberOfLines={1}>
+                  {a.troupe_name ?? a.name}
+                </Text>
+                <Text variant="caption" color="muted">
+                  {`${ROLE[a.role].label} · +91 ${formatPhone(a.phone.replace('+91', ''))}`}
+                </Text>
+              </View>
+              <Icon name="chevron-right" size={20} color="muted" />
+            </PressableScale>
+          ))}
+        </ScrollView>
+      </BottomSheet>
+    </View>
+  );
+}
+
+function DemoRow({ onPress, label }: { onPress: () => void; label: string }) {
+  return (
+    <PressableScale onPress={onPress} accessibilityRole="button" style={styles.demoRow}>
+      <Badge kind="testMode" />
+      <Text variant="label" weight="bold" style={{ flex: 1 }}>
+        {label}
+      </Text>
+      <Icon name="chevron-right" size={20} color="muted" />
+    </PressableScale>
   );
 }
 
 function ErrorLine({ text }: { text: string }) {
   return (
     <View style={styles.error} accessibilityLiveRegion="polite" accessibilityRole="alert">
-      <Icon name="alert-circle" size={20} color="error" />
-      <Text variant="body" color="error" style={{ flex: 1 }}>
+      <Icon name="alert-circle" size={18} color="error" />
+      <Text variant="label" color="error" style={{ flex: 1 }}>
         {text}
       </Text>
     </View>
@@ -260,43 +377,90 @@ function ErrorLine({ text }: { text: string }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.paper },
-  scroll: { padding: spacing.lg, gap: spacing.lg },
-  hero: {
-    backgroundColor: colors.ink,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    gap: spacing.xs,
-    overflow: 'hidden',
-  },
+  root: { flex: 1, backgroundColor: colors.ink },
   heroTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: spacing.sm,
-  },
-  form: { gap: spacing.md },
-  phoneRow: { flexDirection: 'row', gap: spacing.sm },
-  prefix: {
-    minHeight: 60,
+    alignItems: 'center',
     paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.sand,
-    justifyContent: 'center',
   },
-  phoneInput: {
+  langPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: spacing.md,
+    height: 40,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(20,12,8,0.45)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
+  heroBottom: {
+    position: 'absolute',
+    left: spacing.lg,
+    right: spacing.lg,
+    bottom: spacing.xl + spacing.sm,
+    gap: spacing.sm,
+  },
+  panel: {
     flex: 1,
-    minHeight: 60,
+    marginTop: -spacing.lg,
+    backgroundColor: colors.card,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xl,
+  },
+  form: { gap: spacing.lg },
+  phoneBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 58,
     borderRadius: radius.md,
     borderWidth: 1.5,
-    borderColor: colors.hairline,
-    backgroundColor: colors.paper,
+    borderColor: colors.sand,
+    backgroundColor: colors.sand,
     paddingHorizontal: spacing.md,
-    color: colors.ink,
-    fontFamily: 'Fraunces_600SemiBold',
-    letterSpacing: 1,
   },
-  error: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  testRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
-  demoList: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md },
+  phoneBoxFocused: { borderColor: colors.ink, backgroundColor: colors.card },
+  cc: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  divider: { width: 1, height: 26, backgroundColor: colors.hairline, marginHorizontal: spacing.md },
+  phoneInput: {
+    flex: 1,
+    minHeight: 56,
+    color: colors.ink,
+    fontFamily: 'DMSans_500Medium',
+    fontSize: 18,
+    letterSpacing: 0.3,
+  },
+  sentRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
+  resend: { alignItems: 'center' },
+  error: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: -spacing.sm },
+  testLine: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, justifyContent: 'center' },
+  demoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    borderStyle: 'dashed',
+  },
+  demoItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingVertical: spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.hairline,
+  },
+  demoIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.sand,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

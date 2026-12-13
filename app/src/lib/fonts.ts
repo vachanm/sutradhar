@@ -1,8 +1,7 @@
 import { DMSans_400Regular } from '@expo-google-fonts/dm-sans/400Regular';
 import { DMSans_500Medium } from '@expo-google-fonts/dm-sans/500Medium';
 import { DMSans_700Bold } from '@expo-google-fonts/dm-sans/700Bold';
-import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
-import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
+import { DMSans_800ExtraBold } from '@expo-google-fonts/dm-sans/800ExtraBold';
 import { NotoSansBengali_400Regular } from '@expo-google-fonts/noto-sans-bengali/400Regular';
 import { NotoSansBengali_700Bold } from '@expo-google-fonts/noto-sans-bengali/700Bold';
 import { NotoSansDevanagari_400Regular } from '@expo-google-fonts/noto-sans-devanagari/400Regular';
@@ -27,13 +26,12 @@ import { useSyncExternalStore } from 'react';
 
 import type { IndicScript, Script } from './script';
 
-/** Loaded before the splash hides: Latin UI + display fonts and the icon font. */
+/** Loaded before the splash hides: DM Sans (UI + headings) and the icon font. */
 export const coreFonts = {
-  Fraunces_600SemiBold,
-  Fraunces_700Bold,
   DMSans_400Regular,
   DMSans_500Medium,
   DMSans_700Bold,
+  DMSans_800ExtraBold,
   ...MaterialCommunityIcons.font,
 };
 
@@ -150,7 +148,7 @@ export function fontFamilyFor(
   loadedScripts: ReadonlySet<IndicScript>,
 ): string | undefined {
   if (script === 'latin') {
-    if (role === 'display') return weight === 'bold' ? 'Fraunces_700Bold' : 'Fraunces_600SemiBold';
+    if (role === 'display') return weight === 'bold' ? 'DMSans_800ExtraBold' : 'DMSans_700Bold';
     return { regular: 'DMSans_400Regular', medium: 'DMSans_500Medium', bold: 'DMSans_700Bold' }[
       weight
     ];

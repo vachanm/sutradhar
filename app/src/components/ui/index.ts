@@ -30,3 +30,5 @@ export { OtpInput } from './OtpInput';
 export { QtyStepper } from './QtyStepper';
 export { Segmented } from './Segmented';
 export { TextField } from './TextField';
+export { Logo } from './Logo';
+export { Scrim } from './Scrim';

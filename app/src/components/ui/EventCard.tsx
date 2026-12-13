@@ -3,13 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { ArtFormIcon, BrassShield } from '@/components/motifs';
+import { PressableScale } from '@/components/motion';
 import { formatINR } from '@/lib/format';
-import { colors, radius, spacing } from '@/lib/theme';
+import { colors, radius, shadow, spacing } from '@/lib/theme';
 
 import { ArtFormPlaceholder } from './ArtFormPlaceholder';
 import { Badge } from './Badge';
-import { Card } from './Card';
 import { Icon } from './Icon';
+import { Scrim } from './Scrim';
 import { Text } from './Text';
 
 export type EventCardProps = {
@@ -29,24 +30,36 @@ export type EventCardProps = {
   seatsTotal: number;
   verified?: boolean;
   onPress?: () => void;
-  variant?: 'large' | 'compact';
+  /**
+   * large = feature card (photo with title over it), poster = tall carousel card,
+   * compact = list row (thumbnail + details).
+   */
+  variant?: 'large' | 'poster' | 'compact';
 };
 
 export function EventCard(p: EventCardProps) {
   const { t } = useTranslation();
   const scarce = p.seatsLeft > 0 && p.seatsLeft / p.seatsTotal <= 0.25;
-  const seatsText = scarce
-    ? t('show.onlyLeft', { count: p.seatsLeft })
-    : t('show.seatsLeft', { count: p.seatsLeft });
+  const soldOut = p.seatsLeft <= 0;
+  const seatsText = soldOut
+    ? t('detail.soldOut')
+    : scarce
+      ? t('show.onlyLeft', { count: p.seatsLeft })
+      : t('show.seatsLeft', { count: p.seatsLeft });
   const place =
     p.distanceKm != null ? `${p.venue} · ${t('show.km', { km: p.distanceKm })}` : p.venue;
   const a11y = `${p.title}, ${p.troupe}, ${p.when}, ${place}, ${formatINR(p.dealPrice ?? p.price)}, ${seatsText}`;
 
-  const price = (
+  const media = (style: object) =>
+    p.image ? (
+      <Image source={p.image} style={style} contentFit="cover" transition={200} />
+    ) : (
+      <ArtFormPlaceholder artForm={p.artForm} iconSlug={p.artFormIcon} style={style} />
+    );
+
+  const price = (big?: boolean) => (
     <View style={styles.priceRow}>
-      <Text variant="h2" style={styles.price}>
-        {formatINR(p.dealPrice ?? p.price)}
-      </Text>
+      <Text variant={big ? 'title' : 'bodyStrong'}>{formatINR(p.dealPrice ?? p.price)}</Text>
       {p.dealPrice != null && (
         <Text variant="caption" color="muted" style={styles.strike}>
           {formatINR(p.price)}
@@ -54,124 +67,216 @@ export function EventCard(p: EventCardProps) {
       )}
     </View>
   );
-  const seats = (
-    <View style={styles.seats}>
-      <Icon name="seat-outline" size={16} color={scarce ? 'vermilion' : 'body'} />
-      <Text variant="label" color={scarce ? 'vermilion' : 'body'}>
-        {seatsText}
-      </Text>
-    </View>
-  );
 
-  if (p.variant === 'compact') {
+  if (p.variant === 'poster') {
     return (
-      <Card onPress={p.onPress} padded={false} accessibilityLabel={a11y}>
-        <View style={styles.compact}>
-          {p.image ? (
-            <Image source={p.image} style={styles.thumb} contentFit="cover" transition={200} />
-          ) : (
-            <ArtFormPlaceholder artForm={p.artForm} iconSlug={p.artFormIcon} style={styles.thumb} />
-          )}
-          <View style={styles.compactBody}>
-            <Text variant="title" numberOfLines={2}>
-              {p.title}
-            </Text>
-            <Text variant="caption" color="body" numberOfLines={1}>
+      <PressableScale onPress={p.onPress} accessibilityRole="button" accessibilityLabel={a11y}>
+        <View style={styles.posterMedia}>
+          {media(styles.fill)}
+          <Scrim from={0} to={0.75} style={{ top: '55%' }} />
+          {p.dealPrice != null && <Badge kind="deal" style={styles.cornerBadge} />}
+          <View style={styles.posterWhen}>
+            <Text variant="label" weight="bold" color="white" numberOfLines={1}>
               {p.when}
             </Text>
-            <View style={styles.footer}>
-              {price}
-              {seats}
-            </View>
           </View>
         </View>
-      </Card>
+        <View style={styles.posterBody}>
+          <Text variant="title" numberOfLines={2}>
+            {p.title}
+          </Text>
+          <Text variant="caption" color="muted" numberOfLines={1}>
+            {p.venue}
+          </Text>
+          {price()}
+        </View>
+      </PressableScale>
     );
   }
 
-  return (
-    <Card onPress={p.onPress} padded={false} accessibilityLabel={a11y}>
-      <View>
-        {p.image ? (
-          <Image source={p.image} style={styles.hero} contentFit="cover" transition={200} />
-        ) : (
-          <ArtFormPlaceholder artForm={p.artForm} iconSlug={p.artFormIcon} style={styles.hero} />
-        )}
-        <View style={styles.artPill}>
-          <ArtFormIcon slug={p.artFormIcon ?? p.artForm} size={16} color={colors.paper} />
-          <Text variant="label" color="paper" numberOfLines={1}>
+  if (p.variant === 'compact') {
+    return (
+      <PressableScale
+        onPress={p.onPress}
+        accessibilityRole="button"
+        accessibilityLabel={a11y}
+        scaleTo={0.98}
+        style={styles.row}>
+        <View style={styles.thumb}>
+          {media(styles.fill)}
+          {p.dealPrice != null && (
+            <View style={styles.thumbDeal}>
+              <Icon name="lightning-bolt" size={12} color="white" />
+            </View>
+          )}
+        </View>
+        <View style={styles.rowBody}>
+          <Text variant="eyebrow" color="vermilion" numberOfLines={1}>
             {p.artFormLabel}
           </Text>
-        </View>
-        {p.dealPrice != null && <Badge kind="deal" style={styles.dealBadge} />}
-      </View>
-      <View style={styles.body}>
-        <Text variant="h2" numberOfLines={2}>
-          {p.title}
-        </Text>
-        <View style={styles.troupe}>
-          {p.verified && <BrassShield size={18} />}
-          <Text variant="caption" color="body" numberOfLines={1} style={{ flexShrink: 1 }}>
-            {p.troupe}
+          <Text variant="title" numberOfLines={2}>
+            {p.title}
           </Text>
-        </View>
-        <View style={styles.meta}>
-          <Icon name="clock-outline" size={17} color="vermilion" />
-          <Text variant="label" numberOfLines={1}>
+          <Text variant="caption" color="body" numberOfLines={1}>
             {p.when}
           </Text>
+          <View style={styles.rowFoot}>
+            {price()}
+            <Text
+              variant="caption"
+              weight={scarce ? 'bold' : undefined}
+              color={scarce || soldOut ? 'vermilion' : 'muted'}
+              numberOfLines={1}>
+              {seatsText}
+            </Text>
+          </View>
         </View>
-        <View style={styles.meta}>
-          <Icon name="map-marker-outline" size={17} color="vermilion" />
-          <Text variant="label" color="body" numberOfLines={1} style={{ flexShrink: 1 }}>
+      </PressableScale>
+    );
+  }
+
+  // large: editorial feature card
+  return (
+    <PressableScale
+      onPress={p.onPress}
+      accessibilityRole="button"
+      accessibilityLabel={a11y}
+      scaleTo={0.98}>
+      <View style={styles.featureMedia}>
+        {media(styles.fill)}
+        <Scrim from={0.05} to={0.85} />
+        <View style={styles.featureTop}>
+          <View style={styles.glassPill}>
+            <ArtFormIcon slug={p.artFormIcon ?? p.artForm} size={14} color={colors.white} />
+            <Text variant="label" weight="bold" color="white" numberOfLines={1}>
+              {p.artFormLabel}
+            </Text>
+          </View>
+          {p.dealPrice != null && <Badge kind="deal" />}
+        </View>
+        <View style={styles.featureBottom}>
+          <Text variant="label" weight="bold" color="turmeric" numberOfLines={1}>
+            {p.when}
+          </Text>
+          <Text variant="h1" color="white" numberOfLines={2}>
+            {p.title}
+          </Text>
+          <View style={styles.inline}>
+            {p.verified && <BrassShield size={15} />}
+            <Text variant="caption" color="white" numberOfLines={1} style={{ opacity: 0.9, flexShrink: 1 }}>
+              {p.troupe}
+            </Text>
+          </View>
+        </View>
+      </View>
+      <View style={styles.featureFoot}>
+        <View style={[styles.inline, { flex: 1 }]}>
+          <Icon name="map-marker-outline" size={16} color="muted" />
+          <Text variant="caption" color="body" numberOfLines={1} style={{ flexShrink: 1 }}>
             {place}
           </Text>
         </View>
-        <View style={[styles.footer, styles.footerLarge]}>
-          {price}
-          {seats}
+        <View style={{ alignItems: 'flex-end' }}>
+          {price(true)}
+          <Text
+            variant="caption"
+            weight={scarce ? 'bold' : undefined}
+            color={scarce || soldOut ? 'vermilion' : 'muted'}>
+            {seatsText}
+          </Text>
         </View>
       </View>
-    </Card>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { width: '100%', aspectRatio: 16 / 9, backgroundColor: colors.sand },
-  artPill: {
+  fill: { width: '100%', height: '100%', backgroundColor: colors.sand },
+  // feature
+  featureMedia: {
+    aspectRatio: 4 / 3,
+    borderRadius: radius.lg,
+    overflow: 'hidden',
+    backgroundColor: colors.sand,
+  },
+  featureTop: {
     position: 'absolute',
-    left: spacing.sm,
-    bottom: spacing.sm,
+    top: spacing.md,
+    left: spacing.md,
+    right: spacing.md,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  glassPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(31,22,18,0.78)',
+    backgroundColor: 'rgba(20,12,8,0.5)',
     paddingHorizontal: spacing.sm + 2,
     paddingVertical: 5,
     borderRadius: radius.pill,
   },
-  dealBadge: { position: 'absolute', right: spacing.sm, top: spacing.sm },
-  body: { padding: spacing.md, gap: 6 },
-  troupe: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  footer: {
+  featureBottom: {
+    position: 'absolute',
+    left: spacing.md,
+    right: spacing.md,
+    bottom: spacing.md,
+    gap: 2,
+  },
+  featureFoot: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.md,
+    paddingTop: spacing.sm + 2,
+    paddingHorizontal: 2,
+  },
+  inline: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
+  strike: { textDecorationLine: 'line-through' },
+  // poster
+  posterMedia: {
+    aspectRatio: 3 / 4,
+    borderRadius: radius.md,
+    overflow: 'hidden',
+    backgroundColor: colors.sand,
+  },
+  posterWhen: { position: 'absolute', left: spacing.sm + 2, right: spacing.sm, bottom: spacing.sm },
+  cornerBadge: { position: 'absolute', top: spacing.sm, right: spacing.sm },
+  posterBody: { paddingTop: spacing.sm, gap: 2 },
+  // row
+  row: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    padding: spacing.sm + 2,
+    borderRadius: radius.lg,
+    backgroundColor: colors.card,
+    ...shadow.card,
+  },
+  thumb: {
+    width: 92,
+    height: 116,
+    borderRadius: radius.md,
+    overflow: 'hidden',
+    backgroundColor: colors.sand,
+  },
+  thumbDeal: {
+    position: 'absolute',
+    top: 6,
+    left: 6,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: colors.vermilion,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rowBody: { flex: 1, gap: 3, justifyContent: 'center' },
+  rowFoot: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
     justifyContent: 'space-between',
     gap: spacing.sm,
-    flexWrap: 'wrap',
+    marginTop: 4,
   },
-  footerLarge: {
-    marginTop: spacing.xs,
-    paddingTop: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.hairline,
-  },
-  priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
-  price: { fontSize: 22 },
-  strike: { textDecorationLine: 'line-through' },
-  seats: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  compact: { flexDirection: 'row' },
-  thumb: { width: 104, alignSelf: 'stretch', minHeight: 104, backgroundColor: colors.sand },
-  compactBody: { flex: 1, padding: spacing.sm + 4, gap: 4 },
 });

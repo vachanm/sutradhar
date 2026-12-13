@@ -9,7 +9,8 @@
     "book": "Book",
     "follow": "Follow",
     "retry": "Try again",
-    "done": "Done"
+    "done": "Done",
+    "back": "Back"
   },
   "agent": {
     "talk": "Talk to Sutradhar",
@@ -104,7 +105,7 @@
   "auth": {
     "title": "Welcome",
     "phoneLabel": "Your mobile number",
-    "phoneHint": "We'll send a 6-digit code",
+    "phoneHint": "Enter your mobile number. We'll send you a 6-digit code.",
     "sendCode": "Send code",
     "codeLabel": "Enter the code",
     "codeSentTo": "Sent to {{phone}}",
@@ -115,7 +116,14 @@
     "wrongCode": "That code is not right. Try again.",
     "tooMany": "Too many tries. Wait a few minutes.",
     "codeExpired": "That code has expired. Ask for a new one.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "tagline": "Folk shows, local guides and the artists behind them.",
+    "getStarted": "Get started",
+    "mobile": "Mobile number",
+    "demoAccounts": "Demo accounts",
+    "edit": "Edit",
+    "resend": "Resend code",
+    "resendIn": "Resend code in {{s}}s"
   },
   "errors": {
     "network": "No internet. We'll try again.",
@@ -214,7 +222,12 @@
     "results_other": "{{count}} shows",
     "noTonight": "No more shows tonight nearby. Try this weekend.",
     "clear": "Clear",
-    "view": "View show"
+    "view": "View show",
+    "all": "All",
+    "changePlace": "Tap to change place",
+    "tonightSub": "Book before the lights go down",
+    "dealsSub": "Unsold seats, offered by the artists",
+    "guidesSub": "Locals who speak your language"
   },
   "filters": {
     "title": "Filters",

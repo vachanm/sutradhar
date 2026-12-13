@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +8,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { PressableScale } from '@/components/motion';
 import {
+  ArtFormPlaceholder,
   Badge,
   BottomSheet,
   Button,
@@ -27,6 +29,7 @@ import { friendlyError } from '@/lib/errors';
 import { formatINR } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { LANGUAGES } from '@/lib/languages';
+import { mediaSource } from '@/lib/media';
 import { payWithMock, payWithRazorpay } from '@/lib/payments';
 import { useGuide, useGuides, useShow } from '@/lib/queries';
 import { colors, radius, shadow, spacing } from '@/lib/theme';
@@ -175,18 +178,37 @@ export default function Book() {
         <Text variant="h2" style={{ flex: 1 }}>
           {t('booking.title')}
         </Text>
-        <Badge kind="testMode" />
+        <Badge kind="testMode" style={{ alignSelf: 'center' }} />
       </View>
 
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: 140 + insets.bottom }]}>
         <Card>
-          <Text variant="eyebrow" color="vermilion">
-            {s.art_form_name}
-          </Text>
-          <Text variant="h2">{s.title}</Text>
-          <Text variant="caption" color="body">
-            {`${formatShowTime(s.starts_at, t)} · ${s.venue.name}`}
-          </Text>
+          <View style={styles.summary}>
+            {mediaSource(s.media[0]) ? (
+              <Image
+                source={mediaSource(s.media[0])}
+                style={styles.summaryThumb}
+                contentFit="cover"
+              />
+            ) : (
+              <ArtFormPlaceholder
+                artForm={s.art_form}
+                iconSlug={s.art_form_icon}
+                style={styles.summaryThumb}
+              />
+            )}
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text variant="eyebrow" color="vermilion">
+                {s.art_form_name}
+              </Text>
+              <Text variant="title" numberOfLines={2}>
+                {s.title}
+              </Text>
+              <Text variant="caption" color="body" numberOfLines={2}>
+                {`${formatShowTime(s.starts_at, t)} · ${s.venue.name}`}
+              </Text>
+            </View>
+          </View>
         </Card>
 
         <Card>
@@ -218,25 +240,23 @@ export default function Book() {
           accessibilityRole="switch"
           accessibilityState={{ checked: withGuide }}
           style={[styles.guideToggle, withGuide && styles.guideToggleOn]}>
-          <Icon
-            name={withGuide ? 'checkbox-marked' : 'checkbox-blank-outline'}
-            size={28}
-            color={withGuide ? 'vermilion' : 'muted'}
-          />
+          <View style={styles.guideIcon}>
+            <Icon name="walk" size={22} color="vermilion" />
+          </View>
           <View style={{ flex: 1 }}>
             <Text variant="title">{t('booking.addGuide')}</Text>
             <Text variant="caption" color="body">
               {t('booking.addGuideBody')}
             </Text>
           </View>
-          <Icon name="walk" size={26} color="brass" />
+          <View style={[styles.switch, withGuide && styles.switchOn]}>
+            <View style={[styles.knob, withGuide && styles.knobOn]} />
+          </View>
         </PressableScale>
 
         {withGuide && (
           <Card>
-            <Text variant="eyebrow" color="vermilion">
-              {t('booking.pickGuide')}
-            </Text>
+            <Text variant="title">{t('booking.pickGuide')}</Text>
             {(guides.data ?? []).length === 0 && !guides.isLoading && (
               <Text variant="body" color="body">
                 {t('booking.noGuides')}
@@ -270,9 +290,7 @@ export default function Book() {
             </View>
             {guideId && (
               <View style={{ gap: spacing.sm, marginTop: spacing.md }}>
-                <Text variant="eyebrow" color="vermilion">
-                  {t('booking.pickSlot')}
-                </Text>
+                <Text variant="title">{t('booking.pickSlot')}</Text>
                 <View style={styles.wrap}>
                   {(guide.data?.slots ?? []).slice(0, 9).map((sl) => (
                     <Chip
@@ -345,10 +363,10 @@ export default function Book() {
 
       <View style={[styles.bar, { paddingBottom: insets.bottom + spacing.sm }]}>
         <View style={{ flex: 1 }}>
-          <Text variant="caption" color="body">
-            {t('price.total')}
-          </Text>
           <Text variant="h1">{formatINR(total)}</Text>
+          <Text variant="caption" color="muted">
+            {`${t('price.total')} · ${t('ticket.admit', { count: Math.min(qty, maxQty) })}`}
+          </Text>
         </View>
         <Button
           label={
@@ -357,6 +375,7 @@ export default function Book() {
               : t('booking.pay', { amount: formatINR(total) })
           }
           icon="lock-outline"
+          showIcon
           size="lg"
           loading={busy && !mockOpen}
           disabled={(withGuide && !slotId) || s.seats_left === 0}
@@ -399,11 +418,33 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    backgroundColor: colors.card,
     borderBottomWidth: 1,
     borderBottomColor: colors.hairline,
   },
+  summary: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' },
+  summaryThumb: { width: 72, height: 90, borderRadius: radius.md, overflow: 'hidden' },
+  guideIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.vermilionTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  switch: {
+    width: 48,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors.hairline,
+    padding: 3,
+    justifyContent: 'center',
+  },
+  switchOn: { backgroundColor: colors.vermilion },
+  knob: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.white },
+  knobOn: { alignSelf: 'flex-end' },
   scroll: { padding: spacing.md, gap: spacing.md },
   qtyRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   guideToggle: {
@@ -411,36 +452,33 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1.5,
-    borderColor: colors.hairline,
+    borderRadius: radius.lg,
     backgroundColor: colors.card,
     minHeight: 72,
+    ...shadow.card,
   },
-  guideToggleOn: { borderColor: colors.vermilion, backgroundColor: colors.vermilionTint },
+  guideToggleOn: {},
   guideRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.sm + 4,
-    borderRadius: radius.sm,
+    borderRadius: radius.md,
     borderWidth: 1.5,
     borderColor: colors.hairline,
     minHeight: 56,
   },
-  guideRowOn: { borderColor: colors.vermilion, backgroundColor: colors.vermilionTint },
+  guideRowOn: { borderColor: colors.ink, backgroundColor: colors.paper },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   input: {
     minHeight: 52,
     marginVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     borderRadius: radius.md,
-    borderWidth: 1.5,
-    borderColor: colors.hairline,
-    backgroundColor: colors.paper,
+    backgroundColor: colors.sand,
     color: colors.ink,
     fontFamily: 'DMSans_500Medium',
-    fontSize: 17,
+    fontSize: 16,
     letterSpacing: 1,
   },
   error: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -455,9 +493,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingTop: spacing.sm + 4,
     backgroundColor: colors.card,
-    borderTopWidth: 1,
-    borderTopColor: colors.hairline,
-    ...shadow.raised,
+    ...shadow.bar,
   },
   mockHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   upi: {

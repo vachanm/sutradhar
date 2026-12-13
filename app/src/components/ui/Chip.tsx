@@ -18,7 +18,7 @@ type Props = {
 
 /** Filter chip. Selected = ink fill + tick (not colour alone). */
 export function Chip({ label, selected, onPress, icon, artForm }: Props) {
-  const fg = selected ? 'paper' : 'ink';
+  const fg = selected ? 'white' : 'ink';
   return (
     <PressableScale
       onPress={() => {
@@ -36,7 +36,7 @@ export function Chip({ label, selected, onPress, icon, artForm }: Props) {
       ]}>
       <View style={styles.row}>
         {selected ? (
-          <Icon name="check" size={16} color="turmeric" />
+          <Icon name="check" size={16} color="white" />
         ) : artForm ? (
           <ArtFormIcon slug={artForm} size={18} color={colors.ink} />
         ) : (
@@ -52,8 +52,8 @@ export function Chip({ label, selected, onPress, icon, artForm }: Props) {
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 44,
-    paddingHorizontal: spacing.md - 2,
+    minHeight: 40,
+    paddingHorizontal: spacing.md,
     borderRadius: radius.pill,
     borderWidth: 1,
     justifyContent: 'center',

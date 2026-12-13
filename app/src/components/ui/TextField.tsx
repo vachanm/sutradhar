@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { colors, radius, spacing } from '@/lib/theme';
@@ -18,15 +19,17 @@ type Props = TextInputProps & {
 export function TextField({ label, hint, error, icon, prefix, style, ...rest }: Props) {
   const mode = useUIMode();
   const size = useTypeSize('body');
+  const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: spacing.xs }}>
-      <Text variant="label" color="body">
+      <Text variant="label" weight="bold" color="ink">
         {label}
       </Text>
       <View
         style={[
           styles.box,
-          { minHeight: mode === 'artist' ? 60 : 52 },
+          { minHeight: mode === 'artist' ? 56 : 52 },
+          focused ? { borderColor: colors.ink, backgroundColor: colors.card } : null,
           error ? { borderColor: colors.error } : null,
         ]}>
         {icon && <Icon name={icon} size={22} color="muted" />}
@@ -39,6 +42,14 @@ export function TextField({ label, hint, error, icon, prefix, style, ...rest }: 
           placeholderTextColor={colors.muted}
           accessibilityLabel={label}
           {...rest}
+          onFocus={(e) => {
+            setFocused(true);
+            rest.onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            rest.onBlur?.(e);
+          }}
           style={[styles.input, { fontSize: size }, style]}
         />
       </View>
@@ -63,8 +74,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     borderRadius: radius.md,
     borderWidth: 1.5,
-    borderColor: colors.hairline,
-    backgroundColor: colors.card,
+    borderColor: colors.sand,
+    backgroundColor: colors.sand,
   },
   input: {
     flex: 1,

@@ -1,10 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { Lamp } from '@/components/motifs';
-import { Text } from '@/components/ui';
+import { Logo, Text } from '@/components/ui';
 import { apiPost } from '@/lib/api';
 import { colors, spacing } from '@/lib/theme';
 
@@ -31,7 +30,8 @@ export default function PaymentReturn() {
   }, [booking_id]);
   return (
     <View style={styles.wrap}>
-      <Lamp size={96} />
+      <Logo kind="mark" height={88} />
+      <ActivityIndicator color={colors.vermilion} />
       <Text variant="title">{t('booking.paying')}</Text>
     </View>
   );

@@ -2,23 +2,24 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ArtFormIcon, KolamPattern, Lamp } from '@/components/motifs';
+import { ArtFormIcon } from '@/components/motifs';
 import { FadeInRise, PressableScale } from '@/components/motion';
-import { Button, Chip, Icon, LanguagePicker, Text } from '@/components/ui';
+import { Button, Icon, IconButton, LanguagePicker, Logo, Text } from '@/components/ui';
 import { currentLanguage, setLanguage } from '@/i18n';
 import { haptic } from '@/lib/haptics';
 import { PLACES, useLocationStore, type PlaceKey } from '@/lib/location';
 import { useMode } from '@/lib/mode';
 import { INTERESTS, useOnboarding, type Interest } from '@/lib/onboarding';
-import { colors, radius, spacing } from '@/lib/theme';
+import { colors, radius, shadow, spacing } from '@/lib/theme';
 
 type Step = 'language' | 'who' | 'location' | 'interests';
 
 /** First launch: language → why we use location → interests. */
 export default function Onboarding() {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const [step, setStep] = useState<Step>('language');
   const [lang, setLang] = useState(currentLanguage());
   const [picked, setPicked] = useState<Interest[]>([]);
@@ -43,16 +44,30 @@ export default function Onboarding() {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.top}>
-        <KolamPattern color={colors.turmeric} opacity={0.12} size={30} />
+        <View style={styles.topRow}>
+          {index > 0 ? (
+            <IconButton
+              icon="arrow-left"
+              variant="plain"
+              size={40}
+              accessibilityLabel={t('common.back')}
+              onPress={() => setStep(STEPS[index - 1])}
+            />
+          ) : (
+            <Logo kind="lockup" height={34} />
+          )}
+          <Text variant="label" color="muted">
+            {`${index + 1} / ${STEPS.length}`}
+          </Text>
+        </View>
         <View style={styles.progress}>
           {STEPS.map((s, i) => (
             <View key={s} style={[styles.pip, i <= index && styles.pipOn]} />
           ))}
         </View>
-        <Lamp size={64} />
-        <Text variant="display" color="paper">
+        <Text variant="display" style={{ marginTop: spacing.md }}>
           {step === 'language'
             ? t('language.choose')
             : step === 'who'
@@ -61,6 +76,16 @@ export default function Onboarding() {
                 ? t('onboarding.locationTitle')
                 : t('onboarding.interestsTitle')}
         </Text>
+        {step === 'interests' && (
+          <Text variant="body" color="body">
+            {t('onboarding.interestsBody')}
+          </Text>
+        )}
+        {step === 'location' && (
+          <Text variant="body" color="body">
+            {t('onboarding.locationBody')}
+          </Text>
+        )}
       </View>
 
       <ScrollView contentContainerStyle={styles.body}>
@@ -103,14 +128,16 @@ export default function Onboarding() {
                     accessibilityRole="radio"
                     accessibilityState={{ selected: on }}
                     style={[styles.who, on && styles.tileOn]}>
-                    <Icon name={o.icon} size={40} color={on ? 'vermilion' : 'ink'} />
+                    <View style={[styles.iconDisc, on && { backgroundColor: colors.vermilion }]}>
+                      <Icon name={o.icon} size={28} color={on ? 'white' : 'ink'} />
+                    </View>
                     <View style={{ flex: 1, gap: 2 }}>
-                      <Text variant="h2">{t(o.title)}</Text>
-                      <Text variant="body" color="body">
+                      <Text variant="title">{t(o.title)}</Text>
+                      <Text variant="caption" color="body">
                         {t(o.body)}
                       </Text>
                     </View>
-                    {on && <Icon name="check-circle" size={26} color="vermilion" />}
+                    <Radio on={on} />
                   </PressableScale>
                 </FadeInRise>
               );
@@ -121,11 +148,10 @@ export default function Onboarding() {
         {step === 'location' && (
           <FadeInRise>
             <View style={{ gap: spacing.md }}>
-              <View style={styles.why}>
-                <Icon name="map-marker-radius" size={32} color="vermilion" />
-                <Text variant="body" color="body" style={{ flex: 1 }}>
-                  {t('onboarding.locationBody')}
-                </Text>
+              <View style={styles.pinArt}>
+                <View style={styles.pinDisc}>
+                  <Icon name="map-marker-radius" size={44} color="vermilion" />
+                </View>
               </View>
               <Button
                 label={t('onboarding.allowLocation')}
@@ -141,19 +167,35 @@ export default function Onboarding() {
                   if (ok) next();
                 }}
               />
-              <Text variant="eyebrow" color="vermilion" style={{ marginTop: spacing.sm }}>
-                {t('onboarding.choosePlace')}
-              </Text>
-              <View style={styles.wrap}>
-                {(Object.keys(PLACES) as PlaceKey[]).map((k) => (
-                  <Chip
-                    key={k}
-                    label={PLACES[k].name}
-                    icon="map-marker-outline"
-                    selected={source === 'place' && place === k}
-                    onPress={() => setPlace(k)}
-                  />
-                ))}
+              <View style={styles.orRow}>
+                <View style={styles.orLine} />
+                <Text variant="label" color="muted">
+                  {t('onboarding.choosePlace')}
+                </Text>
+                <View style={styles.orLine} />
+              </View>
+              <View style={styles.list}>
+                {(Object.keys(PLACES) as PlaceKey[]).map((k, i) => {
+                  const on = source === 'place' && place === k;
+                  return (
+                    <PressableScale
+                      key={k}
+                      scaleTo={0.98}
+                      onPress={() => {
+                        haptic.tap();
+                        setPlace(k);
+                      }}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: on }}
+                      style={[styles.placeRow, i > 0 && styles.placeDivider]}>
+                      <Icon name="map-marker-outline" size={22} color={on ? 'vermilion' : 'body'} />
+                      <Text variant="bodyStrong" style={{ flex: 1 }}>
+                        {PLACES[k].name}
+                      </Text>
+                      <Radio on={on} />
+                    </PressableScale>
+                  );
+                })}
               </View>
             </View>
           </FadeInRise>
@@ -161,9 +203,6 @@ export default function Onboarding() {
 
         {step === 'interests' && (
           <FadeInRise>
-            <Text variant="body" color="body" style={{ marginBottom: spacing.md }}>
-              {t('onboarding.interestsBody')}
-            </Text>
             <View style={styles.grid}>
               {INTERESTS.map((it) => {
                 const on = picked.includes(it.key);
@@ -177,15 +216,13 @@ export default function Onboarding() {
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: on }}
                     style={[styles.tile, on && styles.tileOn]}>
-                    <ArtFormIcon
-                      slug={it.icon}
-                      size={36}
-                      color={on ? colors.vermilion : colors.ink}
-                    />
+                    <View style={[styles.iconDisc, on && { backgroundColor: colors.vermilion }]}>
+                      <ArtFormIcon slug={it.icon} size={28} color={on ? colors.white : colors.ink} />
+                    </View>
                     <Text variant="title">{t(`interests.${it.key}`)}</Text>
                     {on && (
                       <View style={styles.tick}>
-                        <Icon name="check-circle" size={22} color="vermilion" />
+                        <Icon name="check-circle" size={22} color="ink" />
                       </View>
                     )}
                   </PressableScale>
@@ -196,7 +233,7 @@ export default function Onboarding() {
         )}
       </ScrollView>
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
         {step !== 'language' && step !== 'who' && (
           <Button
             label={t('onboarding.skip')}
@@ -209,7 +246,6 @@ export default function Onboarding() {
         )}
         <Button
           label={index === STEPS.length - 1 ? t('onboarding.start') : t('onboarding.next')}
-          iconRight="arrow-right"
           size="lg"
           style={{ flex: 1 }}
           fullWidth
@@ -221,65 +257,99 @@ export default function Onboarding() {
   );
 }
 
+function Radio({ on }: { on: boolean }) {
+  return (
+    <View style={[styles.radio, on && styles.radioOn]}>
+      {on && <View style={styles.radioDot} />}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.paper },
-  top: {
-    backgroundColor: colors.ink,
-    padding: spacing.lg,
-    paddingTop: spacing.md,
-    gap: spacing.sm,
-    overflow: 'hidden',
-    borderBottomLeftRadius: radius.lg,
-    borderBottomRightRadius: radius.lg,
-  },
-  progress: { flexDirection: 'row', gap: 6, marginBottom: spacing.sm },
-  pip: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.inkSoft },
-  pipOn: { backgroundColor: colors.turmeric },
-  body: { padding: spacing.lg, paddingBottom: spacing.xl },
-  why: {
+  safe: { flex: 1, backgroundColor: colors.card },
+  top: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: spacing.xs },
+  topRow: {
     flexDirection: 'row',
-    gap: spacing.md,
     alignItems: 'center',
-    backgroundColor: colors.card,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    padding: spacing.md,
+    justifyContent: 'space-between',
+    minHeight: 44,
   },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  progress: { flexDirection: 'row', gap: 6, marginTop: spacing.sm },
+  pip: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.sand },
+  pipOn: { backgroundColor: colors.vermilion },
+  body: { padding: spacing.lg, paddingBottom: spacing.xl },
+  pinArt: { alignItems: 'center', paddingVertical: spacing.md },
+  pinDisc: {
+    width: 104,
+    height: 104,
+    borderRadius: 52,
+    backgroundColor: colors.vermilionTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  orRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm },
+  orLine: { flex: 1, height: 1, backgroundColor: colors.hairline },
+  list: { borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline },
+  placeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: 58,
+    paddingHorizontal: spacing.md,
+  },
+  placeDivider: { borderTopWidth: 1, borderTopColor: colors.hairline },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm + 4 },
   tile: {
     flexBasis: '47%',
     flexGrow: 1,
-    minHeight: 104,
+    minHeight: 120,
     padding: spacing.md,
     gap: spacing.sm,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     borderWidth: 1.5,
     borderColor: colors.hairline,
     backgroundColor: colors.card,
     justifyContent: 'center',
   },
-  tileOn: { borderColor: colors.vermilion, borderWidth: 2, backgroundColor: colors.vermilionTint },
+  tileOn: { borderColor: colors.ink, borderWidth: 2, backgroundColor: colors.paper },
+  iconDisc: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: colors.sand,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   who: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    minHeight: 104,
+    minHeight: 96,
     padding: spacing.md,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     borderWidth: 1.5,
     borderColor: colors.hairline,
     backgroundColor: colors.card,
   },
-  tick: { position: 'absolute', top: 8, right: 8 },
+  tick: { position: 'absolute', top: 10, right: 10 },
+  radio: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: colors.hairline,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioOn: { borderColor: colors.vermilion },
+  radioDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.vermilion },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    padding: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.hairline,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
     backgroundColor: colors.card,
+    ...shadow.bar,
   },
 });

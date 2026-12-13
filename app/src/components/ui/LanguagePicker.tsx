@@ -15,7 +15,12 @@ type Props = {
   options?: readonly LanguageCode[];
 };
 
-/** Two-column grid of big tiles, each language named in its own script. */
+/** A letter from each script, shown large on its tile. */
+const GLYPH: Record<string, string> = {
+  en: 'A', hi: 'अ', bn: 'অ', mr: 'म', ta: 'அ', te: 'అ', kn: 'ಅ', ml: 'അ', gu: 'અ', pa: 'ਅ', or: 'ଅ',
+};
+
+/** Two-column grid of tiles, each language named in its own script. */
 export function LanguagePicker({ value, onChange, options }: Props) {
   const list = options ? LANGUAGES.filter((l) => options.includes(l.code)) : LANGUAGES;
   return (
@@ -33,7 +38,10 @@ export function LanguagePicker({ value, onChange, options }: Props) {
             accessibilityState={{ selected }}
             accessibilityLabel={`${l.native}, ${l.english}`}
             style={[styles.tile, selected && styles.selected]}>
-            <Text variant="h2" numberOfLines={1}>
+            <Text variant="display" color={selected ? 'vermilion' : 'hairline'} style={styles.glyph}>
+              {GLYPH[l.code] ?? ''}
+            </Text>
+            <Text variant="title" numberOfLines={1}>
               {l.native}
             </Text>
             <Text variant="caption" color="muted">
@@ -41,7 +49,7 @@ export function LanguagePicker({ value, onChange, options }: Props) {
             </Text>
             {selected && (
               <View style={styles.tick}>
-                <Icon name="check-circle" size={22} color="vermilion" />
+                <Icon name="check-circle" size={20} color="vermilion" />
               </View>
             )}
           </PressableScale>
@@ -56,18 +64,20 @@ const styles = StyleSheet.create({
   tile: {
     flexBasis: '47%',
     flexGrow: 1,
-    minHeight: 84,
+    minHeight: 96,
     padding: spacing.md,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     borderWidth: 1.5,
     borderColor: colors.hairline,
     backgroundColor: colors.card,
-    justifyContent: 'center',
+    justifyContent: 'flex-end',
+    overflow: 'hidden',
   },
   selected: {
     borderColor: colors.vermilion,
     borderWidth: 2,
     backgroundColor: colors.vermilionTint,
   },
-  tick: { position: 'absolute', top: 8, right: 8 },
+  glyph: { position: 'absolute', top: 4, right: 12, fontSize: 34, lineHeight: 52 },
+  tick: { position: 'absolute', top: 10, left: 12 },
 });

@@ -1,9 +1,18 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  FlatList,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ArtFormIcon } from '@/components/motifs';
 import { FadeInRise } from '@/components/motion';
 import {
   BottomSheet,
@@ -14,7 +23,6 @@ import {
   Icon,
   IconButton,
   SectionHeader,
-  Segmented,
   SkeletonEventCard,
   Text,
 } from '@/components/ui';
@@ -33,8 +41,8 @@ import { LANGUAGES } from '@/lib/languages';
 import { useLocationStore, useSearchPoint } from '@/lib/location';
 import { mediaSource } from '@/lib/media';
 import { INTERESTS, useOnboarding } from '@/lib/onboarding';
-import { useGuides, useShows } from '@/lib/queries';
-import { colors, radius, shadow, spacing } from '@/lib/theme';
+import { useArtForms, useGuides, useShows } from '@/lib/queries';
+import { colors, radius, spacing } from '@/lib/theme';
 import type { Show } from '@/lib/types';
 
 const languageName = (code: string) => LANGUAGES.find((l) => l.code === code)?.native ?? code;
@@ -50,6 +58,9 @@ export default function Explore() {
   const [locationOpen, setLocationOpen] = useState(false);
   const [preview, setPreview] = useState<Show[] | null>(null);
   const filtered = activeFilterCount(filters) > 0;
+  const artForms = useArtForms();
+  const { width } = useWindowDimensions();
+  const featureW = Math.min(width - spacing.md * 2 - 28, 380);
 
   // Art forms the user said they enjoy float to the top.
   const liked = useMemo(
@@ -77,7 +88,7 @@ export default function Explore() {
     results.refetch();
   };
 
-  const card = (s: Show, variant: 'large' | 'compact' = 'large') => (
+  const card = (s: Show, variant: 'large' | 'poster' | 'compact' = 'large') => (
     <EventCard
       variant={variant}
       title={s.title}
@@ -106,22 +117,30 @@ export default function Explore() {
           accessibilityRole="button"
           style={styles.locChip}
           hitSlop={6}>
-          <Icon name={gps ? 'crosshairs-gps' : 'map-marker'} size={20} color="vermilion" />
-          <Text variant="bodyStrong" numberOfLines={1} style={{ flexShrink: 1 }}>
-            {at.label ? t('explore.near', { place: at.label }) : t('explore.nearMe')}
-          </Text>
-          <Icon name="chevron-down" size={20} color="muted" />
+          <View style={styles.locPin}>
+            <Icon name={gps ? 'crosshairs-gps' : 'map-marker'} size={18} color="vermilion" />
+          </View>
+          <View style={{ flexShrink: 1 }}>
+            <View style={styles.inline}>
+              <Text variant="title" numberOfLines={1} style={{ flexShrink: 1 }}>
+                {at.label ?? t('explore.nearMe')}
+              </Text>
+              <Icon name="chevron-down" size={20} color="ink" />
+            </View>
+            <Text variant="caption" color="muted" numberOfLines={1}>
+              {gps ? t('explore.nearMe') : t('explore.changePlace')}
+            </Text>
+          </View>
         </Pressable>
-        <Segmented
-          value={mode}
-          onChange={(m) => {
-            setMode(m);
+        <IconButton
+          icon={mode === 'list' ? 'map-outline' : 'view-agenda-outline'}
+          variant="soft"
+          size={44}
+          accessibilityLabel={mode === 'list' ? t('explore.map') : t('explore.list')}
+          onPress={() => {
+            setMode(mode === 'list' ? 'map' : 'list');
             setPreview(null);
           }}
-          options={[
-            { value: 'list', label: t('explore.list'), icon: 'view-agenda-outline' },
-            { value: 'map', label: t('explore.map'), icon: 'map-outline' },
-          ]}
         />
       </View>
       <View style={styles.searchRow}>
@@ -129,7 +148,7 @@ export default function Explore() {
           onPress={() => router.push('/search')}
           accessibilityRole="search"
           style={styles.search}>
-          <Icon name="magnify" size={22} color="muted" />
+          <Icon name="magnify" size={22} color="body" />
           <Text variant="body" color="muted" numberOfLines={1} style={{ flex: 1 }}>
             {t('explore.searchPlaceholder')}
           </Text>
@@ -138,12 +157,14 @@ export default function Explore() {
           <IconButton
             icon="tune-variant"
             variant={filtered ? 'ink' : 'soft'}
+            size={48}
             accessibilityLabel={t('filters.title')}
             onPress={() => setFiltersOpen(true)}
+            style={{ borderRadius: radius.md }}
           />
           {filtered && (
             <View style={styles.badge}>
-              <Text variant="eyebrow" color="ink" style={{ fontSize: 11, lineHeight: 13 }}>
+              <Text variant="eyebrow" color="white" style={{ fontSize: 11, lineHeight: 13 }}>
                 {activeFilterCount(filters)}
               </Text>
             </View>
@@ -153,15 +174,60 @@ export default function Explore() {
     </View>
   );
 
+  const categories = (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.cats}>
+      {[{ slug: '', name: t('explore.all'), icon: 'all' }, ...(artForms.data ?? [])].map((f) => {
+        const on = (filters.artForm ?? '') === f.slug;
+        return (
+          <Pressable
+            key={f.slug || 'all'}
+            onPress={() => setFilters((x) => ({ ...x, artForm: f.slug || undefined }))}
+            accessibilityRole="button"
+            accessibilityState={{ selected: on }}
+            style={styles.cat}>
+            <View style={[styles.catDisc, on && styles.catDiscOn]}>
+              {f.slug ? (
+                <ArtFormIcon slug={f.icon || f.slug} size={28} color={on ? colors.white : colors.ink} />
+              ) : (
+                <Icon name="view-grid-outline" size={26} color={on ? 'white' : 'ink'} />
+              )}
+            </View>
+            <Text
+              variant="caption"
+              weight={on ? 'bold' : 'medium'}
+              color={on ? 'ink' : 'body'}
+              numberOfLines={2}
+              align="center"
+              style={{ fontSize: 12, lineHeight: 15 }}>
+              {f.name}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+
   const sections = (
     <ScrollView
       contentContainerStyle={styles.scroll}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={refresh} colors={[colors.vermilion]} />
       }>
-      <SectionHeader eyebrow={t('show.tonight')} title={t('explore.tonightNear')} />
+      {categories}
+
+      <View style={styles.pad}>
+        <SectionHeader
+          title={t('explore.tonightNear')}
+          subtitle={t('explore.tonightSub')}
+        />
+      </View>
       {tonight.isLoading ? (
-        <SkeletonEventCard />
+        <View style={styles.pad}>
+          <SkeletonEventCard />
+        </View>
       ) : tonight.isError ? (
         <EmptyState
           title={friendlyError(tonight.error, t)}
@@ -169,48 +235,72 @@ export default function Explore() {
           action={{ label: t('common.retry'), icon: 'refresh', onPress: refresh }}
         />
       ) : (tonight.data ?? []).length === 0 ? (
-        <Text variant="body" color="body">
-          {t('explore.noTonight')}
-        </Text>
+        <View style={[styles.pad, styles.note]}>
+          <Icon name="weather-night" size={22} color="muted" />
+          <Text variant="body" color="body" style={{ flex: 1 }}>
+            {t('explore.noTonight')}
+          </Text>
+        </View>
       ) : (
-        byInterest(tonight.data).map((s, i) => (
-          <FadeInRise key={s.id} index={i}>
-            {card(s)}
-          </FadeInRise>
-        ))
+        <FlatList
+          horizontal
+          data={byInterest(tonight.data)}
+          keyExtractor={(s) => s.id}
+          showsHorizontalScrollIndicator={false}
+          snapToInterval={featureW + spacing.md}
+          decelerationRate="fast"
+          contentContainerStyle={styles.hList}
+          renderItem={({ item, index }) => (
+            <FadeInRise index={index} style={{ width: featureW }}>
+              {card(item)}
+            </FadeInRise>
+          )}
+        />
       )}
 
       {(weekend.data ?? []).length > 0 && (
         <>
-          <SectionHeader eyebrow={t('filters.weekend')} title={t('explore.weekend')} />
+          <View style={styles.pad}>
+            <SectionHeader
+              title={t('explore.weekend')}
+              action={{
+                label: t('common.seeAll'),
+                onPress: () => setFilters({ ...DEFAULT_FILTERS, when: 'weekend' }),
+              }}
+            />
+          </View>
           <FlatList
             horizontal
             data={byInterest(weekend.data)}
             keyExtractor={(s) => s.id}
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.hList}
-            renderItem={({ item }) => <View style={styles.hItem}>{card(item, 'compact')}</View>}
+            renderItem={({ item }) => <View style={styles.poster}>{card(item, 'poster')}</View>}
           />
         </>
       )}
 
       {(deals.data ?? []).length > 0 && (
-        <>
-          <SectionHeader eyebrow={t('badge.deal')} title={t('explore.deals')} />
+        <View style={styles.dealBand}>
+          <View style={styles.pad}>
+            <SectionHeader title={t('explore.deals')} subtitle={t('explore.dealsSub')} />
+          </View>
           <FlatList
             horizontal
             data={deals.data}
             keyExtractor={(s) => s.id}
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.hList}
-            renderItem={({ item }) => <View style={styles.hItem}>{card(item, 'compact')}</View>}
+            renderItem={({ item }) => <View style={styles.poster}>{card(item, 'poster')}</View>}
           />
-        </>
+        </View>
       )}
 
       {(guides.data ?? []).length > 0 && (
         <>
-          <SectionHeader eyebrow={t('guide.speaks')} title={t('explore.guides')} />
+          <View style={styles.pad}>
+            <SectionHeader title={t('explore.guides')} subtitle={t('explore.guidesSub')} />
+          </View>
           <FlatList
             horizontal
             data={guides.data}
@@ -218,7 +308,7 @@ export default function Explore() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.hList}
             renderItem={({ item: g }) => (
-              <View style={styles.hItem}>
+              <View style={styles.guide}>
                 <GuideCard
                   name={g.name}
                   area={g.areas.join(', ')}
@@ -237,20 +327,23 @@ export default function Explore() {
     <FlatList
       data={results.data ?? []}
       keyExtractor={(s) => s.id}
-      contentContainerStyle={styles.scroll}
-      ItemSeparatorComponent={() => <View style={{ height: spacing.md }} />}
+      contentContainerStyle={styles.listPad}
+      ItemSeparatorComponent={() => <View style={{ height: spacing.sm + 4 }} />}
       ListHeaderComponent={
         <View style={styles.resultsHead}>
           <Text variant="title">{t('explore.results', { count: results.data?.length ?? 0 })}</Text>
           <Button
             label={t('explore.clear')}
-            variant="ghost"
-            icon="close"
+            variant="secondary"
+            size="sm"
+            iconRight="close"
             onPress={() => setFilters(DEFAULT_FILTERS)}
           />
         </View>
       }
-      renderItem={({ item, index }) => <FadeInRise index={index}>{card(item)}</FadeInRise>}
+      renderItem={({ item, index }) => (
+        <FadeInRise index={index}>{card(item, 'compact')}</FadeInRise>
+      )}
       ListEmptyComponent={
         results.isLoading ? <SkeletonEventCard /> : <EmptyState body={t('search.empty')} />
       }
@@ -318,19 +411,26 @@ export default function Explore() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.paper },
+  safe: { flex: 1, backgroundColor: colors.card },
   header: {
     paddingHorizontal: spacing.md,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.sm,
-    gap: spacing.sm,
-    backgroundColor: colors.paper,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.hairline,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.sm + 4,
+    gap: spacing.sm + 4,
+    backgroundColor: colors.card,
     zIndex: 2,
   },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  locChip: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44 },
+  locChip: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 48 },
+  locPin: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.vermilionTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  inline: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   search: {
     flex: 1,
@@ -339,30 +439,56 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     minHeight: 48,
     paddingHorizontal: spacing.md,
-    borderRadius: radius.pill,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    ...shadow.card,
+    borderRadius: radius.md,
+    backgroundColor: colors.sand,
   },
   badge: {
     position: 'absolute',
-    top: -2,
-    right: -2,
+    top: -4,
+    right: -4,
     minWidth: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: colors.turmeric,
+    backgroundColor: colors.vermilion,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  scroll: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xxl },
-  hList: { gap: spacing.md, paddingRight: spacing.md },
-  hItem: { width: 310 },
+  scroll: { gap: spacing.md, paddingBottom: spacing.xxl, backgroundColor: colors.paper },
+  pad: { paddingHorizontal: spacing.md, paddingTop: spacing.sm },
+  note: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  cats: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+    gap: spacing.sm,
+    backgroundColor: colors.card,
+  },
+  cat: { width: 76, alignItems: 'center', gap: 6 },
+  catDisc: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: colors.paper,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  catDiscOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  hList: { gap: spacing.md, paddingHorizontal: spacing.md },
+  poster: { width: 156 },
+  guide: { width: 260 },
+  dealBand: {
+    backgroundColor: colors.vermilionTint,
+    paddingBottom: spacing.lg,
+    paddingTop: spacing.sm,
+    gap: spacing.md,
+    marginVertical: spacing.sm,
+  },
+  listPad: { padding: spacing.md, paddingBottom: spacing.xxl, backgroundColor: colors.paper, flexGrow: 1 },
   resultsHead: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: spacing.sm,
+    marginBottom: spacing.md,
   },
 });

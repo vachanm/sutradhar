@@ -135,36 +135,37 @@ Test tool-calling reliability with both early (Phase 5) and pick the more reliab
 - Cache TTS for repeated phrases (UI read-aloud, common confirmations).
 - Target < 4s from end of speech to start of reply on 4G. Show progress states so waits feel short.
 
-## 7. Design system — "folk, warm, crafted"
+## 7. Design system — "folk, warm, crafted" (revamped 13 Dec 2026)
 
-The look continues our pitch deck: warm paper, deep ink, vermilion and turmeric, with a hand-made folk feel. It should feel like a beautifully printed programme for a temple-town performance, not a generic startup app.
+The palette stays warm (paper, ink, vermilion, turmeric), but the layout now follows the big Indian booking apps (District, BookMyShow): photo-first cards, bold sans-serif type, clean white surfaces, a location + search header, poster carousels, and a sticky price/CTA bar. The folk character comes from our logo, our photos and the colours, not from ornaments on every screen. Avoid template-looking patterns: no dark header blocks with patterns, no tiny uppercase eyebrow above every title, no icon on every customer button.
+
+**Logo**: the team's drum emblem + "Sutradhar" wordmark (`app/assets/brand/`: `mark`, `lockup`, `wordmark`, each with a `-light` version for photos/dark). Use the `Logo` component. App icon, adaptive icon and splash are generated from it (paper background).
 
 ### 7.1 Colour tokens
 ```
 ink          #1F1612   // primary dark (headers, dark sections, text on light)
-paper        #F7F0E6   // primary light background
-sand         #EFE4D3   // secondary background
-card         #FFFAF2   // cards on paper
+paper        #FAF6F0   // page background (lighter since the revamp)
+sand         #F2EADD   // filled inputs, chips, secondary buttons
+card         #FFFFFF   // cards, sheets, headers
 vermilion    #C0391A   // primary accent: CTAs, active states, eyebrows
 turmeric     #E9A23B   // secondary accent: highlights on dark, badges, ratings
 brass        #B8862B   // ornament lines, verified shield
 body         #5A4A3F   // body text on light
 muted        #8A7666   // captions on light
 onDark       #D9CBB8   // body text on ink
-hairline     #D8C7B0   // dividers
+hairline     #ECE3D6   // dividers
 success      #2E7D4F
 error        #B3261E
 ```
 Rules: body text ≥ 4.5:1 contrast. Dark text on turmeric. Never rely on colour alone for status — add a word or icon. Provide a dark theme later only if time allows; the light paper theme is the default.
 
 ### 7.2 Typography
-- Display / headings: **Fraunces** (600–700).
-- UI / body: **DM Sans** (400/500/700).
+- One family: **DM Sans** — ExtraBold 800 for display/headings (tight negative letter-spacing), Bold for titles and buttons, Regular/Medium for body. (Fraunces was dropped in the revamp.)
 - Indic scripts: **Noto Sans** Devanagari, Bengali, Gurmukhi, Gujarati, Oriya, Tamil, Telugu, Kannada, Malayalam (DM Sans has no Indic glyphs). The `Text` component picks the font from the script actually in the string (so code-mixed text works); the user's script loads before the splash hides and the rest load in the background.
 - Load via `@expo-google-fonts/*`.
-- Scale (sp): 34 display / 26 h1 / 20 h2 / 17 body / 15 caption, the same on artist and customer sides (team decision, 11 Dec 2026: no larger type in artist mode; artist mode keeps the bigger 56dp+ touch targets). Respect system font scaling.
+- Scale (sp): 30 display / 24 h1 / 19 h2 / 17 title / 16 body / 14 caption, the same on artist and customer sides (team decision, 11 Dec 2026: no larger type in artist mode; artist mode keeps the bigger 56dp+ touch targets). Respect system font scaling.
 
-### 7.3 Folk motifs (all original SVG, drawn in code)
+### 7.3 Folk motifs (all original SVG, drawn in code — use sparingly since the revamp)
 - **Kolam dot grid**: a faint dot-and-loop pattern used as a subtle background texture on hero areas.
 - **Temple border**: a repeating arch/zigzag band used as section dividers and at the top of the ticket.
 - **Brass shield badge**: circular studded shield (a nod to the Kalaripayattu shields) for the *Verified* badge.
@@ -174,7 +175,7 @@ Rules: body text ≥ 4.5:1 contrast. Dark text on turmeric. Never rely on colour
 All motifs must be our own original drawings. Do not copy existing artworks, logos, or brand marks.
 
 ### 7.4 Components (build once in `/app/src/components/ui`)
-Button (primary vermilion, secondary outline, ghost; large variant for artist mode), IconButton, Card, EventCard, ArtistCard, GuideCard, TicketCard, SeatsRing, PriceBreakdown, OpenSplitBar, Badge (verified, test mode, deal), Chip (filters), BottomSheet, MapMarker, MicButton (fire-ring animation), ConfirmActionCard (agent approvals), ReadAloudButton, LanguagePicker, EmptyState (lamp), Skeleton (warm shimmer), Toast/Undo bar, StoryPlayer, QRScannerView, SectionHeader (eyebrow + Fraunces title + temple border).
+Button (solid vermilion primary, sand tonal secondary, outline, ghost, ink; 50dp / 56dp artist; leading icons shown in artist mode — icon + short word, §4.5 — and only on request in customer mode), Logo, Scrim (photo gradient), EventCard (feature / poster / row variants), IconButton, Card, EventCard, ArtistCard, GuideCard, TicketCard, SeatsRing, PriceBreakdown, OpenSplitBar, Badge (verified, test mode, deal), Chip (filters), BottomSheet, MapMarker, MicButton (fire-ring animation), ConfirmActionCard (agent approvals), ReadAloudButton, LanguagePicker, EmptyState (lamp), Skeleton (warm shimmer), Toast/Undo bar, StoryPlayer, QRScannerView, SectionHeader (eyebrow + Fraunces title + temple border).
 
 ### 7.5 Motion and feel
 - `react-native-reanimated` + `react-native-gesture-handler`. Springy but calm transitions (200–350ms).
@@ -183,7 +184,7 @@ Button (primary vermilion, secondary outline, ghost; large variant for artist mo
 - Haptics (`expo-haptics`) on confirm, publish, successful scan, payment success.
 - Payment success / show published: brief celebratory animation (sparks/confetti in turmeric and vermilion, < 1.2s).
 - Respect "reduce motion": no large animations when enabled.
-- Bottom tab bar with custom icons; active tab marked by a small vermilion lamp dot.
+- White bottom tab bar; the active tab has a filled vermilion icon, bold label and a short vermilion bar on top.
 
 ### 7.6 Imagery
 Use only our own photos (in `/app/assets/photos`: Kalaripayattu fire rings, sparks, urumi, swords and shields, the paper ticket) and original illustrations. Placeholder images for seed data should be our photos or plain illustrated art-form icons — no stock photos of identifiable people.
@@ -309,6 +310,7 @@ Each phase ends with: it runs on a real Android phone via Expo Go (or dev build)
 - [x] Phase 3 — Customer core (11 Dec 2026). Onboarding (language → location/demo place → interests), tabs with lamp-dot bar, Explore (tonight/weekend/deals/guides, list ⇄ clustered map, filters), search, event detail (live seats, mini-map, story sections, open split), booking with guide add-on + referral, Razorpay TEST payment links (signature-verified callback, server check fallback, test refunds) + in-app test payment, wallet with paper QR ticket, countdown, calendar, directions, cancel/refund; profile (saved shows, payment history, language), dev "Start over". 11 languages, 29 backend tests. Leftovers: voice search wired in Phase 5 (mic shows a notice); show+guide+homestay-dinner bundle not built (guide add-on only); Google Maps API key needed for the Phase 9 APK; AI-translated descriptions come with the agent in Phase 5.
 - [x] Phase 4 — Artist core (11 Dec 2026). Two modes (onboarding "who are you", sign-in picks artist side, switch in settings), artist onboarding form, dashboard (next show seats ring, ticket money, week), host-a-show wizard (venue picker + drop-a-pin, fair-price suggestion, photo compress + upload to Supabase Storage, preview-as-customer, publish with confirm card + 10 s undo), manage show (live stats, bookings, cancel + refunds), offline-capable door scanner (downloaded list, queued scans, batch sync), earnings by week/month/all, troupe split editor, TEST MODE payouts. 131 new strings × 11 languages, 34 backend tests, `python -m app.db latest-qr` dev helper. Leftovers: read-aloud + mic on artist screens and voice-led onboarding come in Phase 5; guide sub-role screens in Phase 8; requests inbox in Phase 7.
 - [x] Phase 5 — Voice agent (13 Dec 2026). Talk to Sutradhar screen (tap mic → ffmpeg → Sarvam saaras:v4 transcribe+translate → agent → bulbul:v4-flash reply, transcript + cards, type-instead, offline retry); LLM provider switch (`sarvam-105b-conversations` default with fallback; Claude provider wired), 22 tools from §6.3 with pending-action approval gates (yes/no word list in 11 languages + LLM judge for free-form yes like "haa madbidi"; utterance, timestamp and decider audit-logged); reply in the language actually spoken (script-aware, code-mixed OK); after a voice draft the show page opens with a docked agent (say yes or tap Yes); read-aloud + mic on every artist screen; voice-filled Host a show and voice-led artist sign-up; per-artist memory (usual venue/time/seats/price); availability table. Uploads fixed for Expo SDK 58 fetch (bytes via expo-file-system). 105 backend tests. Leftovers: first voice turn ~5 s (target < 4 s, Phase 9 perf pass); Claude provider untested (no key); voice consent recording comes with Helper mode (Phase 8); request/contract tools (accept/decline/counter/contract) arrive in Phase 7; new dock strings (agent.sayYes, agent.tapToSpeak) need a native-speaker check.
+- [x] Design revamp (13 Dec 2026, between Phases 5 and 6). Team's drum logo as app icon/splash/in-app `Logo`; booking-app layout (District/BookMyShow style): photo sign-in, light onboarding, Explore with location + search header, art-form categories, Tonight carousel and poster rows, BookMyShow-style show page and booking, ticket stubs, DM Sans only (Fraunces dropped), white surfaces. Tab layouts now wait for the saved sign-in (deep links). Web preview helpers: maps stub in `metro.config.js`, web output `single`. Leftover: new strings need a native-speaker check; Expo patch updates available (`npx expo install --fix` when convenient).
 - [ ] Phase 6 — Proactive agent + notifications
 - [ ] Phase 7 — Private bookings, contracts, follow-up
 - [ ] Phase 8 — Experience extras

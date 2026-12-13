@@ -6,8 +6,10 @@ import { useAuth } from '@/lib/auth';
 import { UIModeProvider } from '@/lib/ui-mode';
 
 export default function ArtistLayout() {
+  const ready = useAuth((s) => s.hydrated);
   const token = useAuth((s) => s.token);
   const artistId = useAuth((s) => s.profile?.artist_id);
+  if (!ready) return null; // deep links: wait for the saved sign-in
   if (!token) return <Redirect href="/sign-in" />;
   if (!artistId) return <Redirect href="/artist-setup" />;
   return (
