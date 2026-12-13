@@ -60,6 +60,16 @@
           "icon": "./assets/images/android-icon-monochrome.png",
           "color": "#C0391A"
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "extraProguardRules": "# WorkManager (used by expo-notifications) opens a Room database at app start;\n# R8 must not strip or rename the generated *_Impl classes Room loads by name.\n-keep class * extends androidx.room.RoomDatabase { *; }\n-keep class androidx.work.impl.WorkDatabase { *; }\n-keep class androidx.work.impl.WorkDatabase_Impl { *; }\n-keepnames class androidx.room.**\n-keep class androidx.work.** { *; }"
+          }
+        }
       ]
     ],
     "experiments": {
