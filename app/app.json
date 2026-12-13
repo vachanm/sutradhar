@@ -65,6 +65,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "531135b5-a727-49d8-b22c-f73333daa485"
+      }
+    },
+    "owner": "vachanm"
   }
 }
