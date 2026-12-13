@@ -121,6 +121,16 @@ Every notification is stored in the reader's language (Sarvam translate) and has
 4. **Advance** (30% by default) and later the **balance** are paid in TEST MODE (Razorpay test link, or the in-app test payment). Unpaid balances get reminders on day 3, 7 and 14 after the event; day 14 also tells the artist. The trail shows on both sides.
 5. **Recovery**: if the artists cancel, any advance is refunded (TEST MODE) and the organiser is offered up to three similar troupes to invite instead.
 
+## Experience extras (Phase 8)
+
+- **Story mode**: Event page or ticket → *Listen to the story*. Sections are spoken by Sarvam TTS (cached) in any of the 11 languages; Kalaripayattu has team-written English, Hindi and Malayalam, other languages are translated by Sarvam once, stored, and labelled *Auto-translated*. Background playback and lock-screen controls work in the installed app (Expo Go may pause audio in the background).
+- **After the show** (ticket screen once the show has started): stars + review, **tip the artists** (Razorpay TEST link with UPI, or the in-app test payment; the artist gets "₹200 tip received" with play-aloud), follow the troupe.
+- **Guides**: Explore → Guides near you → *See all*: filter by language/area, open a guide, pick a slot, pay (TEST MODE); the booking shows in Tickets. Guides (demo phones 90000 00301–305) land on **Guide home**: bookings, free slots (add/remove), rates, languages, areas, meeting points.
+- **Referral partners**: drivers, hotels and homestays have a QR (Developer tools shows them with earnings). On the booking screen *Scan QR* applies their code; a confirmed booking records their declared fee (cancelled if refunded).
+- **Open split** on checkout: what goes to the artists, the village fund and the platform.
+- **Report a show**: flag icon on the event page; three different reports hide the show until it is reviewed in Developer tools (dismiss, or remove = cancel + refunds).
+- Kala Mitra helper mode was dropped by the team.
+
 ## Razorpay test payments
 
 Use Razorpay's test details on the checkout page: card `4111 1111 1111 1111`, any future expiry, any CVV (then tap **Success** on the test bank page), or UPI ID `success@razorpay`.

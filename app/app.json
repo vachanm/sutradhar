@@ -45,7 +45,13 @@
           "locationWhenInUsePermission": "Sutradhar uses your location to show folk performances and guides near you."
         }
       ],
-      "expo-audio",
+      [
+        "expo-audio",
+        {
+          "enableBackgroundPlayback": true,
+          "microphonePermission": "Sutradhar uses the microphone so you can talk to it in your own language."
+        }
+      ],
       "expo-asset",
       "@react-native-community/datetimepicker",
       [

@@ -44,6 +44,8 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 "app/api/notifications.py" = ["E501"]  # SQL
 "app/api/private.py" = ["E501"]  # SQL + message prose
 "app/agent/executors.py" = ["E501"]  # SQL
+"app/api/extras.py" = ["E501"]  # SQL
+"app/api/bookings.py" = ["E501"]  # SQL
 "app/services/contracts.py" = ["E501"]  # contract prose
 "tests/*" = ["E501"]
 

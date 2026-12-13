@@ -14,6 +14,7 @@ export default function Index() {
   if (!authReady || !hydrated) return null;
   if (!done) return <Redirect href="/onboarding" />;
   if (!token) return <Redirect href="/sign-in" />;
+  if (mode === 'guide' && profile?.guide_id) return <Redirect href="/guide-home" />;
   if (mode === 'artist') return <Redirect href={profile?.artist_id ? '/home' : '/artist-setup'} />;
   return <Redirect href="/explore" />;
 }

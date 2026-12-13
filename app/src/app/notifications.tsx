@@ -33,6 +33,8 @@ const KIND: Record<AppNotification['kind'], { icon: IconName; tint: string; fg: 
   summary: { icon: 'chart-box-outline', tint: colors.sand, fg: 'ink' },
   cancel: { icon: 'calendar-remove-outline', tint: colors.errorTint, fg: 'error' },
   info: { icon: 'information-outline', tint: colors.sand, fg: 'ink' },
+  tip: { icon: 'hand-heart', tint: colors.successTint, fg: 'success' },
+  review: { icon: 'star', tint: colors.turmericTint, fg: 'brassDark' },
 };
 
 /** Inbox for both sides. Every alert can be played aloud in the reader's language. */

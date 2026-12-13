@@ -324,7 +324,11 @@ export default function Explore() {
       {(guides.data ?? []).length > 0 && (
         <>
           <View style={styles.pad}>
-            <SectionHeader title={t('explore.guides')} subtitle={t('explore.guidesSub')} />
+            <SectionHeader
+              title={t('explore.guides')}
+              subtitle={t('explore.guidesSub')}
+              action={{ label: t('common.seeAll'), onPress: () => router.push('/guides') }}
+            />
           </View>
           <FlatList
             horizontal
@@ -339,6 +343,7 @@ export default function Explore() {
                   area={g.areas.join(', ')}
                   languages={g.languages.map(languageName)}
                   ratePerHour={g.rate_hour}
+                  onPress={() => router.push(`/guide/${g.id}`)}
                 />
               </View>
             )}

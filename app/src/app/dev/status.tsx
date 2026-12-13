@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Badge, Button, Card, Icon, IconButton, Text, useToast } from '@/components/ui';
+import { PartnersAndReports } from '@/features/devtools/PartnersAndReports';
 import { apiGet, apiPost, type Health } from '@/lib/api';
 import { config } from '@/lib/config';
 import { haptic } from '@/lib/haptics';
@@ -176,6 +177,8 @@ export default function DevStatus() {
             ))}
           </View>
         </Card>
+
+        <PartnersAndReports />
 
         <Card>
           <Text variant="h2">Start over</Text>

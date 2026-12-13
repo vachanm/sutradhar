@@ -7,7 +7,7 @@
 -- Kalaripayattu story text (en/hi/ml) reviewed by the team, 11 Dec 2026.
 
 truncate table
-  public.availability, public.audit_log, public.notifications, public.pending_actions, public.agent_memory,
+  public.show_reports, public.referral_earnings, public.availability, public.audit_log, public.notifications, public.pending_actions, public.agent_memory,
   public.agent_messages, public.agent_sessions, public.saved_shows, public.follows, public.tips,
   public.reviews, public.payouts, public.payment_reminders, public.contracts, public.quotes,
   public.request_recipients, public.requests, public.tickets, public.bookings,

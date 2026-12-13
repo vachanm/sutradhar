@@ -106,6 +106,7 @@ export type Guide = {
   lat: number;
   lng: number;
   distance_km: number | null;
+  meeting_points?: { name: string; lat?: number; lng?: number }[];
   slots?: { id: string; starts_at: string; ends_at: string; status: string }[];
 };
 
@@ -130,6 +131,7 @@ export type Booking = {
     media: string[];
     status: string;
     troupe_name: string;
+    artist_id: string;
     venue_name: string;
     venue_address: string | null;
     venue_lat: number;
@@ -428,4 +430,81 @@ export type InboxItem = {
   contract_status: Contract['status'] | null;
   fee: number | null;
   amount_due: number;
+};
+
+// --- Phase 8 ---------------------------------------------------------------------------------
+
+export type ShowStory = {
+  show: { id: string; title: string; troupe: string };
+  art_form: { slug: string; name: string };
+  language: string;
+  auto_translated: boolean;
+  languages: string[];
+  sections: { id: string; title: string; text: string }[];
+};
+
+export type Review = {
+  rating: number;
+  text: string | null;
+  language: string | null;
+  created_at: string;
+  show_title: string | null;
+  name: string;
+};
+
+export type GuideBooking = {
+  id: string;
+  guide_id: string;
+  starts_at: string;
+  hours: number;
+  language: string | null;
+  amount: number;
+  status: 'pending' | 'confirmed' | 'cancelled' | 'completed';
+  payment_id: string;
+  guide_name: string;
+  languages: string[];
+  meeting_points: { name: string; lat?: number; lng?: number }[];
+  guide_phone: string | null;
+};
+
+export type GuideHome = {
+  guide: {
+    id: string;
+    name: string | null;
+    languages: string[];
+    areas: string[];
+    bio: string | null;
+    rate_hour: number;
+    rate_day: number | null;
+    meeting_points: { name: string; lat?: number; lng?: number }[];
+    verified: boolean;
+  };
+  slots: {
+    id: string;
+    starts_at: string;
+    ends_at: string;
+    status: 'open' | 'booked' | 'blocked';
+  }[];
+  bookings: {
+    id: string;
+    starts_at: string;
+    hours: number;
+    language: string | null;
+    amount: number;
+    status: string;
+    customer: string;
+    customer_phone: string | null;
+    show_title: string | null;
+  }[];
+  week_earned: number;
+};
+
+export type ReferralPartner = {
+  name: string;
+  type: 'driver' | 'hotel' | 'homestay';
+  code: string;
+  area: string | null;
+  fee_percent: number;
+  earned?: number;
+  bookings?: number;
 };

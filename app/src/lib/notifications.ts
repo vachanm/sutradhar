@@ -14,7 +14,17 @@ import { useSearchPoint } from './location';
 
 export type AppNotification = {
   id: string;
-  kind: 'agent' | 'deal' | 'booking' | 'reminder' | 'payment' | 'summary' | 'cancel' | 'info';
+  kind:
+    | 'agent'
+    | 'deal'
+    | 'booking'
+    | 'reminder'
+    | 'payment'
+    | 'summary'
+    | 'cancel'
+    | 'info'
+    | 'tip'
+    | 'review';
   title: string;
   body: string | null;
   data: { url?: string; [k: string]: unknown };

@@ -1,12 +1,15 @@
 """Thin Sarvam AI client with retries. Docs: https://docs.sarvam.ai (checked Dec 2026)."""
 
 import asyncio
+import logging
 from typing import Any
 
 import httpx
 
 from app.core.config import get_settings
 from app.core.errors import AppError
+
+log = logging.getLogger(__name__)
 
 API = "https://api.sarvam.ai"
 RETRY_STATUS = {429, 500, 502, 503, 504}
@@ -39,6 +42,11 @@ async def request(
             if r.status_code in RETRY_STATUS and attempt < retries:
                 await asyncio.sleep(0.4 * (2**attempt))
                 continue
+            if r.status_code == 402:
+                log.error("sarvam %s -> 402: the Sarvam account has no credits left", path)
+                raise AppError(
+                    503, "voice_no_credits", "Voice is paused: the voice service is out of credits."
+                )
             if r.status_code >= 400:
                 detail = r.text[:300]
                 raise AppError(

@@ -2,6 +2,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { AfterShow } from '@/features/customer/AfterShow';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -144,6 +146,22 @@ export default function TicketScreen() {
               </Text>
             )}
           </Card>
+        )}
+
+        {b.status === 'confirmed' && (
+          <Button
+            label={live ? t('story.listenNow') : t('story.listen')}
+            icon="headphones"
+            showIcon
+            size="lg"
+            variant={live ? 'primary' : 'outline'}
+            fullWidth
+            onPress={() => router.push(`/story/${b.show.id}`)}
+          />
+        )}
+
+        {b.status === 'confirmed' && !upcoming && (
+          <AfterShow showId={b.show.id} artistId={b.show.artist_id} troupe={b.show.troupe_name} />
         )}
 
         {b.status === 'confirmed' && (

@@ -110,6 +110,7 @@ export default function SignIn() {
       // Artists land on their side unless they said they're here to watch.
       const { intent, setMode } = useMode.getState();
       if (profile.artist_id && intent !== 'customer') setMode('artist');
+      else if (profile.guide_id && intent !== 'customer') setMode('guide');
       else if (!profile.artist_id && intent !== 'artist') setMode('customer');
       haptic.confirm();
       router.replace('/');

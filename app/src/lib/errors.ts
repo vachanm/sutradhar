@@ -20,6 +20,7 @@ const CODE_TO_KEY: Record<string, string> = {
   not_on_sale: 'errors.notOnSale',
   too_late_to_cancel: 'tickets.cancelClosed',
   voice_unavailable: 'errors.voiceUnavailable',
+  voice_no_credits: 'errors.voiceUnavailable',
   agent_unavailable: 'errors.agentUnavailable',
   no_speech: 'errors.noSpeech',
   bad_audio: 'errors.noSpeech',
@@ -43,6 +44,11 @@ const CODE_TO_KEY: Record<string, string> = {
   link_expired: 'errors.linkExpired',
   unknown_art_form: 'errors.unknownArtForm',
   deal_not_possible: 'errors.dealNotPossible',
+  under_review: 'errors.underReview',
+  not_attended: 'errors.notAttended',
+  own_show: 'errors.ownShow',
+  not_yet: 'errors.notYet',
+  slot_overlap: 'errors.slotOverlap',
 };
 
 /** One friendly, translated sentence for any error. Never show codes or stack traces. */

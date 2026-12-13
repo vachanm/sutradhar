@@ -107,18 +107,19 @@ async def add_art_form(body: ArtFormIn, profile: Profile, conn: Conn) -> dict[st
 
 @router.get("/art-forms/{slug}/story")
 async def art_form_story(slug: str, conn: Conn, lang: str = "en") -> dict[str, Any]:
-    cur = await conn.execute(
-        "select name, story_sections from public.art_forms where slug = %s", (slug,)
-    )
+    """Stored story in that language, or a Sarvam translation of the English (kept)."""
+    from app.api.extras import STORY_LANGS, story_sections
+
+    cur = await conn.execute("select name from public.art_forms where slug = %s", (slug,))
     r = await cur.fetchone()
     if not r:
         raise not_found("art form")
-    stories = r["story_sections"] or {}
-    used = lang if lang in stories else "en"
+    sections, used, auto = await story_sections(conn, slug, lang)
     return {
         "slug": slug,
         "name": localise(r["name"], used),
         "language": used,
-        "available_languages": sorted(stories.keys()),
-        "sections": stories.get(used, []),
+        "auto_translated": auto,
+        "available_languages": STORY_LANGS if sections else [],
+        "sections": sections,
     }

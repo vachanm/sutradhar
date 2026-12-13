@@ -81,7 +81,13 @@
     "play": "Play",
     "pause": "Pause",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "listen": "Listen to the story",
+    "listenNow": "Story mode — listen now",
+    "none": "No story for this show yet.",
+    "part": "Part {{n}} of {{total}}",
+    "auto": "Auto-translated",
+    "autoNote": "This language was translated automatically from English and has not been checked yet."
   },
   "offline": {
     "willSend": "Will send when online"
@@ -150,35 +156,19 @@
     "otpRequired": "Tap Yes and enter the code to sign.",
     "linkExpired": "That link has expired. Open it again.",
     "unknownArtForm": "Pick an art form from the list.",
-    "dealNotPossible": "That discount can't be used for this show."
+    "dealNotPossible": "That discount can't be used for this show.",
+    "underReview": "This show is being checked. Booking is paused.",
+    "notAttended": "Only people with a ticket to this show can do this.",
+    "ownShow": "You can't report your own show.",
+    "notYet": "You can review once the show has started.",
+    "slotOverlap": "You already have a slot at that time."
   },
   "shows": {
     "upcoming": "Upcoming shows"
   },
   "time": {
-    "days": [
-      "Sun",
-      "Mon",
-      "Tue",
-      "Wed",
-      "Thu",
-      "Fri",
-      "Sat"
-    ],
-    "months": [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec"
-    ],
+    "days": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
     "d": "{{count}} d",
     "h": "{{count}} h",
     "m": "{{count}} min"
@@ -711,5 +701,87 @@
     "cancel": "Cancel request",
     "cancelTitle": "Cancel this request?",
     "cancelBody": "Troupes will no longer see it."
+  },
+  "after": {
+    "title": "After the show",
+    "body": "How was {{troupe}}? Your words and your tip go straight to the artists.",
+    "rate": "Rate the show",
+    "review": "Your review (optional)",
+    "reviewHint": "What did you love?",
+    "submitReview": "Send review",
+    "thanksReview": "Thank you for your review",
+    "reviews": "Reviews",
+    "tipTitle": "Tip the artists",
+    "tipBody": "Your tip goes to {{troupe}} in full.",
+    "other": "Other amount",
+    "note": "Message (optional)",
+    "noteHint": "For example: The fire rings were amazing!",
+    "tipNow": "Tip {{amount}}",
+    "thanksTip": "You tipped {{troupe}} {{amount}}. Thank you!",
+    "follow": "Follow {{troupe}}",
+    "following": "Following {{troupe}}"
+  },
+  "report": {
+    "title": "Report this show",
+    "body": "Tell us if something is wrong. We check every report. Three reports hide a show until it is checked.",
+    "reasons": {
+      "scam": "Looks like a scam or fake show",
+      "did_not_happen": "The show did not happen",
+      "wrong_info": "Wrong time, place or price",
+      "unsafe": "Something felt unsafe",
+      "other": "Something else"
+    },
+    "details": "What happened? (optional)",
+    "detailsHint": "A few words help us check faster",
+    "send": "Send report",
+    "thanks": "Thank you. We will check this show."
+  },
+  "guides": {
+    "area": "Area, e.g. Munnar",
+    "speaks": "Speaks",
+    "none": "No guides here yet",
+    "noneBody": "Try another language or area.",
+    "perDay": "per day",
+    "meetingPoints": "Meeting points",
+    "book": "Book guide",
+    "booked": "{{name}} is booked. See it in Tickets.",
+    "myGuides": "Your guides",
+    "status": {
+      "pending": "Pending",
+      "confirmed": "Booked",
+      "cancelled": "Cancelled",
+      "completed": "Done"
+    },
+    "dashboard": "Guide home",
+    "weekEarned": "This week you earned {{amount}}.",
+    "upcoming": "Upcoming bookings",
+    "noBookings": "No bookings yet. Add free slots below.",
+    "slots": "Your free slots",
+    "addSlotBody": "Pick a day and start time, and how many hours you are free.",
+    "pickStart": "Pick day and time",
+    "addSlot": "Add slot",
+    "slotAdded": "Slot added",
+    "removeSlot": "Remove",
+    "bookedSlots_one": "1 slot booked",
+    "bookedSlots_other": "{{count}} slots booked",
+    "profile": "Your profile",
+    "rateHour": "Rate per hour",
+    "rateDay": "Rate per day",
+    "areas": "Areas you cover",
+    "areasHint": "Separate with commas",
+    "newPoint": "New meeting point",
+    "addPoint": "Add meeting point",
+    "bio": "About you",
+    "save": "Save profile",
+    "saved": "Profile saved",
+    "read_one": "Hello {{name}}. You have 1 booking coming up. This week you earned {{earned}}.",
+    "read_other": "Hello {{name}}. You have {{count}} bookings coming up. This week you earned {{earned}}."
+  },
+  "referral": {
+    "scan": "Scan QR",
+    "scanTitle": "Scan your driver's or hotel's QR",
+    "scanBody": "They get a small thank-you fee from us. Your price does not change.",
+    "applied": "Referred by {{name}}",
+    "by": "Referred by {{name}}"
   }
 }

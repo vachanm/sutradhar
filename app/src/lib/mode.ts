@@ -2,14 +2,14 @@ import { create } from 'zustand';
 
 import { persist, persisted } from './persist';
 
-export type AppMode = 'customer' | 'artist';
+export type AppMode = 'customer' | 'artist' | 'guide';
 
 type ModeState = {
   mode: AppMode;
   /** Chosen on the onboarding "who are you" step; null until then. */
-  intent: AppMode | null;
+  intent: 'customer' | 'artist' | null;
   setMode: (m: AppMode) => void;
-  setIntent: (m: AppMode) => void;
+  setIntent: (m: 'customer' | 'artist') => void;
 };
 
 /** Which side of the app is showing. Switchable in settings (CLAUDE.md §1). */

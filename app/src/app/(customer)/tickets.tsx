@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FadeInRise } from '@/components/motion';
 import {
   ArtFormPlaceholder,
+  Badge,
   Card,
   EmptyState,
   Icon,
@@ -15,15 +17,20 @@ import {
 } from '@/components/ui';
 import { formatCountdown, formatShowTime } from '@/lib/datetime';
 import { friendlyError } from '@/lib/errors';
+import { apiGet } from '@/lib/api';
 import { mediaSource } from '@/lib/media';
 import { useTickets } from '@/lib/queries';
 import { colors, radius, spacing } from '@/lib/theme';
-import type { Booking } from '@/lib/types';
+import type { Booking, GuideBooking } from '@/lib/types';
 import { useNow } from '@/lib/useNow';
 
 export default function Tickets() {
   const { t } = useTranslation();
   const tickets = useTickets();
+  const guideBookings = useQuery({
+    queryKey: ['guide-bookings'],
+    queryFn: () => apiGet<GuideBooking[]>('/guide-bookings'),
+  });
   const now = useNow();
   const all = tickets.data ?? [];
   const ends = (b: Booking) => new Date(b.show.starts_at).getTime() + b.show.duration_min * 60_000;
@@ -131,12 +138,58 @@ export default function Tickets() {
             )}
           </>
         )}
+
+        {(guideBookings.data ?? []).length > 0 && (
+          <>
+            <Text variant="h2" style={{ marginTop: spacing.md }}>
+              {t('guides.myGuides')}
+            </Text>
+            {(guideBookings.data ?? []).map((g) => (
+              <Card key={g.id}>
+                <View style={styles.guideRow}>
+                  <View style={styles.guideIcon}>
+                    <Icon name="walk" size={24} color="vermilion" />
+                  </View>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text variant="title">{g.guide_name}</Text>
+                    <Text variant="caption" color="body">
+                      {`${formatShowTime(g.starts_at, t)} · ${g.hours} h`}
+                    </Text>
+                    {g.meeting_points[0] ? (
+                      <Text
+                        variant="caption"
+                        color="muted">{`📍 ${g.meeting_points[0].name}`}</Text>
+                    ) : null}
+                    {g.guide_phone ? (
+                      <Text variant="label" weight="bold">
+                        {g.guide_phone}
+                      </Text>
+                    ) : null}
+                  </View>
+                  <Badge
+                    kind={g.status === 'confirmed' ? 'success' : 'neutral'}
+                    label={t(`guides.status.${g.status}`)}
+                  />
+                </View>
+              </Card>
+            ))}
+          </>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  guideRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  guideIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.vermilionTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   safe: { flex: 1, backgroundColor: colors.paper },
   scroll: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xxl },
   row: { flexDirection: 'row', alignItems: 'stretch' },

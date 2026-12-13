@@ -300,7 +300,10 @@ async def weekly_summary(conn: Conn, now: datetime) -> int:
 
 
 async def booking_confirmed(conn: Conn, booking_id: UUID | str) -> None:
-    """Tell the customer it's booked and the artist that seats sold."""
+    """Tell the customer it's booked and the artist that seats sold; record any referral fee."""
+    from app.api.extras import record_referral
+
+    await record_referral(conn, booking_id)
     cur = await conn.execute(
         """select b.id, b.qty, b.customer_id, s.id as show_id, s.title, s.starts_at,
                   s.seats_total, st.seats_sold, a.profile_id as artist_profile,

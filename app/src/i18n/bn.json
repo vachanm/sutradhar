@@ -79,7 +79,13 @@
     "play": "চালান",
     "pause": "থামান",
     "previous": "আগের",
-    "next": "পরের"
+    "next": "পরের",
+    "listen": "Story-টা শুনুন",
+    "listenNow": "Story Mode - এখনই শুনুন",
+    "none": "এই show-এর কোনো story এখনও আসেনি।",
+    "part": "{{total}}-এর Part {{n}}",
+    "auto": "Auto-translated",
+    "autoNote": "এই language-টা automatically English থেকে translate করা হয়েছে, আর এখনও check করা হয়নি।"
   },
   "offline": {
     "willSend": "অনলাইন হলে পাঠানো হবে"
@@ -147,21 +153,18 @@
     "otpRequired": "Yes-এ tap করুন, আর sign করার জন্য code-টা enter করুন।",
     "linkExpired": "ওই link-টা expire হয়ে গেছে। আবার open করুন।",
     "unknownArtForm": "List থেকে একটা art form choose করুন।",
-    "dealNotPossible": "এই show-এর জন্য discount-টা use করা যাবে না।"
+    "dealNotPossible": "এই show-এর জন্য discount-টা use করা যাবে না।",
+    "underReview": "This show is being checked. Booking is paused.",
+    "notAttended": "Only people with a ticket to this show can do this.",
+    "ownShow": "You can't report your own show.",
+    "notYet": "You can review once the show has started.",
+    "slotOverlap": "You already have a slot at that time."
   },
   "shows": {
     "upcoming": "আসন্ন শো"
   },
   "time": {
-    "days": [
-      "রবি",
-      "সোম",
-      "মঙ্গল",
-      "বুধ",
-      "বৃহস্পতি",
-      "শুক্র",
-      "শনি"
-    ],
+    "days": ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহস্পতি", "শুক্র", "শনি"],
     "months": [
       "জানু",
       "ফেব্রু",
@@ -688,5 +691,85 @@
     "cancel": "Request cancel করুন",
     "cancelTitle": "এই request-টা cancel করবেন?",
     "cancelBody": "Troupes আর এটা দেখবে না।"
+  },
+  "after": {
+    "title": "Show-এর পর",
+    "body": "{{troupe}} কেমন ছিল? আপনার কথা আর tip artist-দের কাছে directly চলে যাবে।",
+    "rate": "Show-টা rate করুন",
+    "review": "আপনার review (optional)",
+    "reviewHint": "আপনি কী পছন্দ করেছেন?",
+    "submitReview": "Review পাঠান",
+    "thanksReview": "Review-এর জন্য thank you",
+    "reviews": "Reviews",
+    "tipTitle": "Artist-দের tip দিন",
+    "tipBody": "আপনার tip {{troupe}} full চলে গেছে।",
+    "other": "Other amount",
+    "note": "Message (optional)",
+    "noteHint": "Example: Fire ring-গুলো amazing ছিল!",
+    "tipNow": "Tip {{amount}}",
+    "thanksTip": "আপনি {{troupe}} {{amount}} tip করেছেন। ধন্যবাদ!",
+    "follow": "{{troupe}} follow করুন",
+    "following": "{{troupe}} follow করার পর"
+  },
+  "report": {
+    "title": "এই show-টা report করুন",
+    "body": "কিছু wrong থাকলে আমাদের জানান। আমরা প্রত্যেকটা report check করি। তিনটে report, check না করা পর্যন্ত show-টা hide করে।",
+    "reasons": {
+      "scam": "Looks like a scam or fake show",
+      "did_not_happen": "The show did not happen",
+      "wrong_info": "Wrong time, place or price",
+      "unsafe": "Something felt unsafe",
+      "other": "Something else"
+    },
+    "details": "What happened? (optional)",
+    "detailsHint": "A few words help us check faster",
+    "send": "Send report",
+    "thanks": "Thank you. We will check this show."
+  },
+  "guides": {
+    "area": "Area, e.g. Munnar",
+    "speaks": "Speaks",
+    "none": "No guides here yet",
+    "noneBody": "Try another language or area.",
+    "perDay": "per day",
+    "meetingPoints": "Meeting points",
+    "book": "Book guide",
+    "booked": "{{name}} is booked. See it in Tickets.",
+    "myGuides": "Your guides",
+    "status": {
+      "pending": "Pending",
+      "confirmed": "Booked",
+      "cancelled": "Cancelled",
+      "completed": "Done"
+    },
+    "dashboard": "Guide home",
+    "weekEarned": "This week you earned {{amount}}.",
+    "upcoming": "Upcoming bookings",
+    "noBookings": "No bookings yet. Add free slots below.",
+    "slots": "Your free slots",
+    "addSlotBody": "Pick a day and start time, and how many hours you are free.",
+    "pickStart": "Pick day and time",
+    "addSlot": "Add slot",
+    "slotAdded": "Slot added",
+    "removeSlot": "Remove",
+    "bookedSlots": "{{count}} slots booked",
+    "profile": "Your profile",
+    "rateHour": "Rate per hour",
+    "rateDay": "Rate per day",
+    "areas": "Areas you cover",
+    "areasHint": "Separate with commas",
+    "newPoint": "New meeting point",
+    "addPoint": "Add meeting point",
+    "bio": "About you",
+    "save": "Save profile",
+    "saved": "Profile saved",
+    "read": "Hello {{name}}. You have {{count}} bookings coming up. This week you earned {{earned}}."
+  },
+  "referral": {
+    "scan": "Scan QR",
+    "scanTitle": "Scan your driver's or hotel's QR",
+    "scanBody": "They get a small thank-you fee from us. Your price does not change.",
+    "applied": "Referred by {{name}}",
+    "by": "Referred by {{name}}"
   }
 }

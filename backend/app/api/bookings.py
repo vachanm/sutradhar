@@ -29,7 +29,7 @@ select b.*, p.status as payment_status, p.test_mode, p.provider, p.metadata as p
        t.id as ticket_id, t.serial_no, t.qr_token, t.admits, t.checked_in_at,
        s.title, s.starts_at, s.duration_min, s.art_form, s.media, s.status as show_status,
        s.artist_share_percent, s.village_fund_percent,
-       a.troupe_name, v.name as venue_name, v.address as venue_address,
+       a.troupe_name, s.artist_id, v.name as venue_name, v.address as venue_address,
        extensions.st_y(v.location::extensions.geometry) as venue_lat,
        extensions.st_x(v.location::extensions.geometry) as venue_lng,
        gb.id as gb_id, gb.amount as gb_amount, gb.hours as gb_hours, gb.starts_at as gb_starts_at,
@@ -75,6 +75,7 @@ def shape_booking(r: dict[str, Any]) -> dict[str, Any]:
             "media": r["media"],
             "status": r["show_status"],
             "troupe_name": r["troupe_name"],
+            "artist_id": r["artist_id"],
             "venue_name": r["venue_name"],
             "venue_address": r["venue_address"],
             "venue_lat": r["venue_lat"],
@@ -191,6 +192,8 @@ async def create_booking(body: BookingIn, profile: Profile, conn: Conn) -> dict[
         if not show:
             raise not_found("show")
         check_bookable(show, now)
+        if show.get("hidden_for_review"):
+            raise AppError(409, "under_review", "This show is being checked. Booking is paused.")
         check_seats(body.qty, show["seats_total"], await _seats_taken(conn, body.show_id))
 
         code = None
@@ -380,7 +383,7 @@ async def razorpay_callback(
 ) -> RedirectResponse:
     """Razorpay redirects the in-app browser here; we verify and bounce back to the app."""
     cur = await conn.execute(
-        "select id, booking_id, contract_id, metadata from public.payments where provider_ref = %s",
+        "select id, type, booking_id, contract_id, metadata from public.payments where provider_ref = %s",
         (razorpay_payment_link_id,),
     )
     pay = await cur.fetchone()
@@ -402,12 +405,20 @@ async def razorpay_callback(
                 )
                 if pay["booking_id"]:
                     await _confirm(conn, pay["booking_id"], "razorpay", razorpay_payment_link_id)
-                else:  # advance / balance of a private-booking contract
+                elif pay["contract_id"]:  # advance / balance of a private booking
                     from app.api.private import contract_payment_paid
 
                     await contract_payment_paid(
                         conn, pay["id"], "razorpay", razorpay_payment_link_id
                     )
+                elif pay["type"] == "tip":
+                    from app.api.extras import tip_paid
+
+                    await tip_paid(conn, pay["id"], "razorpay", razorpay_payment_link_id)
+                elif pay["type"] == "guide":
+                    from app.api.extras import guide_booking_paid
+
+                    await guide_booking_paid(conn, pay["id"], "razorpay", razorpay_payment_link_id)
             if pay["booking_id"]:
                 await booking_confirmed(conn, pay["booking_id"])
             status = "paid"
@@ -493,6 +504,10 @@ async def cancel_booking(booking_id: UUID, profile: Profile, conn: Conn) -> dict
         await conn.execute(
             "update public.bookings set status = %s, cancelled_at = now() where id = %s",
             (new_status, booking_id),
+        )
+        await conn.execute(
+            "update public.referral_earnings set status = 'cancelled' where booking_id = %s",
+            (booking_id,),
         )
         if b["guide_booking_id"]:
             await conn.execute(

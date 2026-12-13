@@ -1,5 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
@@ -22,6 +24,8 @@ import {
   type IconName,
 } from '@/components/ui';
 import { MAP_STYLE } from '@/features/customer/mapStyle';
+import { ReportSheet } from '@/features/customer/ReportSheet';
+import { apiGet } from '@/lib/api';
 import { formatShowTime } from '@/lib/datetime';
 import { friendlyError } from '@/lib/errors';
 import { formatINR } from '@/lib/format';
@@ -32,6 +36,7 @@ import { useSearchPoint } from '@/lib/location';
 import { mediaSource } from '@/lib/media';
 import { useSaved, useShow, useStory } from '@/lib/queries';
 import { colors, radius, shadow, spacing } from '@/lib/theme';
+import type { Review } from '@/lib/types';
 
 export default function ShowDetail() {
   const { t } = useTranslation();
@@ -43,6 +48,15 @@ export default function ShowDetail() {
   const story = useStory(s?.art_form);
   const { ids: savedIds, toggle } = useSaved();
   const saved = !!s && savedIds.has(s.id);
+  const [reportOpen, setReportOpen] = useState(false);
+  const reviews = useQuery({
+    queryKey: ['reviews', s?.artist.id],
+    queryFn: () =>
+      apiGet<{ rating: number | null; count: number; items: Review[] }>(
+        `/artists/${s!.artist.id}/reviews?limit=3`,
+      ),
+    enabled: !!s,
+  });
 
   if (show.isLoading) {
     return (
@@ -99,16 +113,25 @@ export default function ShowDetail() {
               accessibilityLabel={t('common.back')}
               onPress={() => router.back()}
             />
-            <IconButton
-              icon={saved ? 'heart' : 'heart-outline'}
-              variant="glass"
-              size={44}
-              accessibilityLabel={saved ? t('detail.saved') : t('detail.save')}
-              onPress={() => {
-                haptic.press();
-                toggle.mutate({ id: s.id, save: !saved });
-              }}
-            />
+            <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+              <IconButton
+                icon="flag-outline"
+                variant="glass"
+                size={44}
+                accessibilityLabel={t('report.title')}
+                onPress={() => setReportOpen(true)}
+              />
+              <IconButton
+                icon={saved ? 'heart' : 'heart-outline'}
+                variant="glass"
+                size={44}
+                accessibilityLabel={saved ? t('detail.saved') : t('detail.save')}
+                onPress={() => {
+                  haptic.press();
+                  toggle.mutate({ id: s.id, save: !saved });
+                }}
+              />
+            </View>
           </View>
         </View>
 
@@ -249,6 +272,45 @@ export default function ShowDetail() {
             </View>
           )}
 
+          <Button
+            label={t('story.listen')}
+            icon="headphones"
+            showIcon
+            variant="outline"
+            fullWidth
+            onPress={() => router.push(`/story/${s.id}`)}
+          />
+
+          {(reviews.data?.items.length ?? 0) > 0 && (
+            <View style={styles.section}>
+              <View style={styles.inline}>
+                <Text variant="h2" style={{ flex: 1 }}>
+                  {t('after.reviews')}
+                </Text>
+                <Icon name="star" size={18} color="turmeric" />
+                <Text variant="bodyStrong">{reviews.data?.rating?.toFixed(1)}</Text>
+                <Text variant="caption" color="muted">{`(${reviews.data?.count})`}</Text>
+              </View>
+              {reviews.data?.items.map((rv, i) => (
+                <View key={i} style={styles.review}>
+                  <View style={styles.inline}>
+                    <Text variant="bodyStrong" style={{ flex: 1 }}>
+                      {rv.name}
+                    </Text>
+                    <Text variant="label" color="brassDark">
+                      {'★'.repeat(rv.rating)}
+                    </Text>
+                  </View>
+                  {rv.text ? (
+                    <Text variant="body" color="body">
+                      {rv.text}
+                    </Text>
+                  ) : null}
+                </View>
+              ))}
+            </View>
+          )}
+
           <View style={styles.section}>
             <Text variant="h2">{t('detail.venue')}</Text>
             <View style={styles.mapCard}>
@@ -346,6 +408,7 @@ export default function ShowDetail() {
           onPress={() => router.push(`/book/${s.id}`)}
         />
       </View>
+      <ReportSheet showId={s.id} visible={reportOpen} onClose={() => setReportOpen(false)} />
     </View>
   );
 }
@@ -480,6 +543,7 @@ const styles = StyleSheet.create({
   },
   mapBox: { height: 150, backgroundColor: colors.sand },
   mapFoot: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
+  review: { gap: 2, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.paper },
   note: {
     flexDirection: 'row',
     gap: spacing.md,

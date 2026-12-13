@@ -17,6 +17,7 @@ import {
   EmptyState,
   Icon,
   IconButton,
+  OpenSplitBar,
   PriceBreakdown,
   QtyStepper,
   Skeleton,
@@ -30,6 +31,7 @@ import { formatINR } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { LANGUAGES } from '@/lib/languages';
 import { mediaSource } from '@/lib/media';
+import { useReferral } from '@/lib/referral';
 import { payWithMock, payWithRazorpay } from '@/lib/payments';
 import { useGuide, useGuides, useShow } from '@/lib/queries';
 import { colors, radius, shadow, spacing } from '@/lib/theme';
@@ -53,7 +55,8 @@ export default function Book() {
   const [withGuide, setWithGuide] = useState(false);
   const [guideId, setGuideId] = useState<string | null>(null);
   const [slotId, setSlotId] = useState<string | null>(null);
-  const [referral, setReferral] = useState('');
+  const scanned = useReferral((x) => x.ref);
+  const [referral, setReferral] = useState(scanned?.code ?? '');
   const [booking, setBooking] = useState<Booking | null>(null);
   const [stage, setStage] = useState<Stage>('form');
   const [error, setError] = useState<string | null>(null);
@@ -101,6 +104,7 @@ export default function Book() {
     });
   }
   const total = rows.reduce((a, r) => a + r.amount, 0);
+  const ticketsTotal = qty * s.effective_price;
 
   const finishPaid = (b: Booking) => {
     haptic.confirm();
@@ -310,7 +314,27 @@ export default function Book() {
         )}
 
         <Card>
-          <Text variant="title">{t('booking.referral')}</Text>
+          <View style={styles.refHead}>
+            <Text variant="title" style={{ flex: 1 }}>
+              {t('booking.referral')}
+            </Text>
+            <Button
+              label={t('referral.scan')}
+              icon="qrcode-scan"
+              showIcon
+              variant="secondary"
+              size="sm"
+              onPress={() => router.push('/scan-referral')}
+            />
+          </View>
+          {scanned && referral === scanned.code && (
+            <View style={styles.refBy}>
+              <Icon name="account-check" size={18} color="success" />
+              <Text variant="label" color="success">
+                {t('referral.by', { name: scanned.name })}
+              </Text>
+            </View>
+          )}
           <TextInput
             value={referral}
             onChangeText={(v) => {
@@ -331,6 +355,28 @@ export default function Book() {
 
         <Card>
           <PriceBreakdown rows={rows} testMode />
+        </Card>
+
+        <Card tone="sand" raised={false}>
+          <OpenSplitBar
+            segments={[
+              {
+                label: t('price.artists'),
+                amount: Math.round((ticketsTotal * s.split.artist_percent) / 100),
+              },
+              {
+                label: t('price.villageFund'),
+                amount: Math.round((ticketsTotal * s.split.village_percent) / 100),
+              },
+              {
+                label: t('price.platform'),
+                amount:
+                  ticketsTotal -
+                  Math.round((ticketsTotal * s.split.artist_percent) / 100) -
+                  Math.round((ticketsTotal * s.split.village_percent) / 100),
+              },
+            ]}
+          />
         </Card>
 
         {error && (
@@ -425,6 +471,8 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.hairline,
   },
   summary: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' },
+  refHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  refBy: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.sm },
   summaryThumb: { width: 72, height: 90, borderRadius: radius.md, overflow: 'hidden' },
   guideIcon: {
     width: 44,

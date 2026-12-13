@@ -32,7 +32,7 @@ async def demo_accounts(conn: Conn) -> list[dict[str, Any]]:
     cur = await conn.execute(
         """select p.phone, p.name, p.role, p.language, a.troupe_name
            from public.profiles p left join public.artists a on a.profile_id = p.id
-           where p.is_demo and p.phone not like '+9190000009%%'
+           where p.is_demo and p.phone not like '+9190000009%%' and p.role <> 'helper'
            order by p.phone <> '+919000000101', p.phone <> '+919000000001',
                     p.phone <> '+919000000201', p.role, p.phone"""
     )

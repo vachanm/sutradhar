@@ -82,6 +82,17 @@ export default function Profile() {
             value={at.label ?? t('explore.nearMe')}
             onPress={() => setLocOpen(true)}
           />
+          {profile?.guide_id ? (
+            <Row
+              icon="walk"
+              label={t('guides.dashboard')}
+              value=""
+              onPress={() => {
+                setMode('guide');
+                router.replace('/guide-home');
+              }}
+            />
+          ) : null}
           <Row
             icon="drama-masks"
             label={t('profile.artistMode')}

@@ -43,7 +43,11 @@ async def list_shows(
     limit: int = Query(default=50, ge=1, le=100),
 ) -> list[dict[str, Any]]:
     has_loc = lat is not None and lng is not None
-    where = ["s.status = 'published'", "s.starts_at > now() - interval '15 minutes'"]
+    where = [
+        "s.status = 'published'",
+        "not s.hidden_for_review",
+        "s.starts_at > now() - interval '15 minutes'",
+    ]
     p: dict[str, Any] = {"lat": lat, "lng": lng, "limit": limit}
     if on is not None:
         where.append(
@@ -281,6 +285,11 @@ async def cancel_show(show_id: UUID, artist: Artist, conn: Conn) -> dict[str, An
             (show_id,),
         )
         refunded = [r["payment_id"] for r in await cur.fetchall() if r["status"] == "refunded"]
+        await conn.execute(
+            """update public.referral_earnings set status = 'cancelled'
+               where booking_id in (select id from public.bookings where show_id = %s)""",
+            (show_id,),
+        )
         if refunded:
             await conn.execute(
                 "update public.payments set status = 'refunded' where id = any(%s)", (refunded,)

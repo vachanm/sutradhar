@@ -79,7 +79,13 @@
     "play": "चलाएँ",
     "pause": "रोकें",
     "previous": "पिछला",
-    "next": "अगला"
+    "next": "अगला",
+    "listen": "Story सुनिए",
+    "listenNow": "Story mode - अभी सुनिए",
+    "none": "इस show की अभी तक कोई story नहीं है।",
+    "part": "Part {{n}} of {{total}}",
+    "auto": "Auto-translated",
+    "autoNote": "यह language automatically English से translate हुई है और अभी तक check नहीं हुई है।"
   },
   "offline": {
     "willSend": "ऑनलाइन होने पर भेजेंगे"
@@ -147,35 +153,19 @@
     "otpRequired": "Yes पर tap कीजिए और sign करने के लिए code enter कीजिए।",
     "linkExpired": "वह link expire हो गया है। इसे फिर से open कीजिए।",
     "unknownArtForm": "List में से कोई एक art form pick कीजिए।",
-    "dealNotPossible": "वह discount इस show के लिए use नहीं हो सकता।"
+    "dealNotPossible": "वह discount इस show के लिए use नहीं हो सकता।",
+    "underReview": "यह show check हो रहा है। Booking pause हो गई है।",
+    "notAttended": "सिर्फ़ जो लोग इस show के ticket के पास हैं, वे ही ऐसा कर सकते हैं।",
+    "ownShow": "आप अपना show report नहीं कर सकते।",
+    "notYet": "आप show start होने के बाद review कर सकते हैं।",
+    "slotOverlap": "उस time पे आपका slot already है।"
   },
   "shows": {
     "upcoming": "आने वाले शो"
   },
   "time": {
-    "days": [
-      "रवि",
-      "सोम",
-      "मंगल",
-      "बुध",
-      "गुरु",
-      "शुक्र",
-      "शनि"
-    ],
-    "months": [
-      "जन",
-      "फ़र",
-      "मार्च",
-      "अप्रैल",
-      "मई",
-      "जून",
-      "जुल",
-      "अग",
-      "सित",
-      "अक्टू",
-      "नव",
-      "दिस"
-    ],
+    "days": ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"],
+    "months": ["जन", "फ़र", "मार्च", "अप्रैल", "मई", "जून", "जुल", "अग", "सित", "अक्टू", "नव", "दिस"],
     "d": "{{count}} दिन",
     "h": "{{count}} घंटे",
     "m": "{{count}} मिनट"
@@ -688,5 +678,85 @@
     "cancel": "Request cancel कर दीजिए",
     "cancelTitle": "क्या आप इस request को cancel करना चाहेंगे?",
     "cancelBody": "Troupes अब इसे नहीं देख पाएँगे।"
+  },
+  "after": {
+    "title": "Show के बाद",
+    "body": "{{troupe}} कैसा था? आपके words और tip सीधे artists तक पहुँच जाते हैं।",
+    "rate": "Show को rate कीजिए",
+    "review": "आपका review (optional)",
+    "reviewHint": "आपको क्या पसंद आया?",
+    "submitReview": "Review भेजिए",
+    "thanksReview": "आपके review के लिए thank you",
+    "reviews": "Reviews",
+    "tipTitle": "Artists को tip दीजिए",
+    "tipBody": "आपका tip {{troupe}} में full जा रहा है।",
+    "other": "Other amount",
+    "note": "Message (optional)",
+    "noteHint": "Example के लिए: Fire rings amazing थे!",
+    "tipNow": "Tip {{amount}}",
+    "thanksTip": "आपने {{troupe}} {{amount}} tip किया। Thank you!",
+    "follow": "{{troupe}} follow कीजिए",
+    "following": "{{troupe}} के बाद"
+  },
+  "report": {
+    "title": "इस show को report कीजिए",
+    "body": "कुछ wrong है तो बताइए। हम हर report check करते हैं। तीन reports एक show को hide करते हैं, जब तक कि उसे check नहीं कर लिया जाता।",
+    "reasons": {
+      "scam": "Lagta hai scam या fake show है",
+      "did_not_happen": "Show नहीं हुआ",
+      "wrong_info": "Wrong time, place या price",
+      "unsafe": "कुछ unsafe लगा",
+      "other": "कुछ और"
+    },
+    "details": "क्या हुआ? (Optional)",
+    "detailsHint": "कुछ words से हम quickly check कर सकते हैं",
+    "send": "Report send कर दीजिए",
+    "thanks": "Thank you. हम यह show check करेंगे।"
+  },
+  "guides": {
+    "area": "Area, e.g. Munnar",
+    "speaks": "बोलते हैं",
+    "none": "अभी तक कोई guides नहीं हैं",
+    "noneBody": "कोई और language या area try करो।",
+    "perDay": "Per day",
+    "meetingPoints": "Meeting points",
+    "book": "Book guide",
+    "booked": "{{name}} book हो गया है। Tickets में देखिए।",
+    "myGuides": "आपके guides",
+    "status": {
+      "pending": "Pending है",
+      "confirmed": "Booked",
+      "cancelled": "Cancelled हो गया",
+      "completed": "Done"
+    },
+    "dashboard": "घर जाइए",
+    "weekEarned": "इस week आपने {{amount}} earn किए।",
+    "upcoming": "Upcoming bookings",
+    "noBookings": "अभी तक कोई booking नहीं हुई है। नीचे free slots add कर दीजिए।",
+    "slots": "आपके free slots",
+    "addSlotBody": "एक day और start time pick करो, और कितने hours आप free हैं।",
+    "pickStart": "Day और time pick कीजिए",
+    "addSlot": "Slot add कर दीजिए",
+    "slotAdded": "Slot add हो गया है",
+    "removeSlot": "Remove कीजिए",
+    "bookedSlots": "{{count}} Slots book हो गए हैं",
+    "profile": "आपका profile",
+    "rateHour": "Per hour rate",
+    "rateDay": "Per day rate",
+    "areas": "आप कौन से areas cover करते हैं",
+    "areasHint": "Commas से अलग कीजिए",
+    "newPoint": "New meeting point",
+    "addPoint": "Meeting point add कर दीजिए",
+    "bio": "आपके बारे में",
+    "save": "Profile save कर लीजिए",
+    "saved": "Profile save हो गया है",
+    "read": "Hello {{name}}। आपकी {{count}} bookings आने वाली हैं। इस week आपने {{earned}} earn किए।"
+  },
+  "referral": {
+    "scan": "QR scan करो",
+    "scanTitle": "अपने driver's या hotel का QR scan कीजिए",
+    "scanBody": "उन्हें हमसे एक small thank-you fee मिलती है। आपका price change नहीं होगा।",
+    "applied": "{{name}} ने refer किया",
+    "by": "{{name}} ने refer किया"
   }
 }
