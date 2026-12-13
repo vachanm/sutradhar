@@ -4,7 +4,7 @@ Two phones: **Tourist phone** (Demo Tourist) and **Artist phone** (Rajan Gurukka
 
 ## Before you go on stage (10 minutes before)
 
-1. Open `https://sutradhar-api.onrender.com/health` in a browser — wait for `"status":"ok"` (wakes the free server).
+1. Open `https://sutradhar-api-pmdj.onrender.com/health` in a browser — wait for `"status":"ok"` (wakes the free server).
 2. On either phone: Profile/More → long-press for **Developer tools** → **Reset demo data**. Tonight's Kalaripayattu goes back to 30 of 50 sold.
 3. Tourist phone: signed in as **Demo Tourist**, place **Munnar**, app in English, notifications allowed. Leave the app open on Explore.
 4. Artist phone: signed in as **Rajan** (90000 00001, code `123456`), app language **മലയാളം**, volume up.
