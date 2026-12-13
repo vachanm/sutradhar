@@ -1,5 +1,7 @@
 import type { TFunction } from 'i18next';
 
+import { currentLanguage } from '@/i18n';
+
 import { ApiError } from './api';
 
 const CODE_TO_KEY: Record<string, string> = {
@@ -24,12 +26,35 @@ const CODE_TO_KEY: Record<string, string> = {
   audio_too_long: 'errors.noSpeech',
   approval_expired: 'errors.approvalExpired',
   mic_denied: 'agent.micDenied',
+  too_soon: 'errors.tooSoon',
+  time_in_past: 'errors.tooSoon',
+  date_in_past: 'errors.dateInPast',
+  not_a_draft: 'errors.alreadyDone',
+  not_published: 'errors.alreadyDone',
+  show_closed: 'errors.alreadyDone',
+  quote_closed: 'errors.alreadyDone',
+  contract_closed: 'errors.alreadyDone',
+  request_closed: 'errors.alreadyDone',
+  has_bookings: 'errors.hasBookings',
+  amount_needed: 'errors.amountNeeded',
+  artist_not_signed: 'errors.artistNotSigned',
+  advance_first: 'errors.advanceFirst',
+  otp_required: 'errors.otpRequired',
+  link_expired: 'errors.linkExpired',
+  unknown_art_form: 'errors.unknownArtForm',
+  deal_not_possible: 'errors.dealNotPossible',
 };
 
 /** One friendly, translated sentence for any error. Never show codes or stack traces. */
 export function friendlyError(e: unknown, t: TFunction): string {
   if (!(e instanceof ApiError)) return t('errors.generic');
-  const key = CODE_TO_KEY[e.code] ?? 'errors.generic';
+  const key = CODE_TO_KEY[e.code];
+  if (!key) {
+    // An unmapped rule from the server: its own sentence is clearer than "something went wrong"
+    // (server messages are English, so only when the app is in English).
+    const ok = e.status !== undefined && e.status < 500 && !!e.message && e.code !== 'generic';
+    return ok && currentLanguage() === 'en' ? e.message : t('errors.generic');
+  }
   const count = typeof e.extra.seats_left === 'number' ? e.extra.seats_left : undefined;
   return count !== undefined ? t(key, { count }) : t(key);
 }

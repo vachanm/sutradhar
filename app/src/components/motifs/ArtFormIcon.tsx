@@ -110,7 +110,10 @@ function glyph(slug: string, s: object, color: string) {
       return (
         <>
           <Path d="M 19.5 3.5 L 11 12" {...s} />
-          <Path d="M 11 12 Q 8 11.5 7.2 14.5 Q 6.6 17 4 17.5 Q 8.5 20.5 11.5 17.5 Q 13 15.5 11 12 Z" {...s} />
+          <Path
+            d="M 11 12 Q 8 11.5 7.2 14.5 Q 6.6 17 4 17.5 Q 8.5 20.5 11.5 17.5 Q 13 15.5 11 12 Z"
+            {...s}
+          />
           <Path d="M 14 20.5 L 20.5 20.5" {...s} />
         </>
       );
@@ -119,7 +122,10 @@ function glyph(slug: string, s: object, color: string) {
         <>
           <Path d="M 5 3.5 L 19 3.5 M 8 3.5 L 8 13 M 16 3.5 L 16 13 M 12 3.5 L 12 7" {...s} />
           <Circle cx={12} cy={9} r={2} {...s} />
-          <Path d="M 12 11 L 12 16.5 M 8 13 L 12 12.5 L 16 13 M 12 16.5 L 9.5 21 M 12 16.5 L 14.5 21" {...s} />
+          <Path
+            d="M 12 11 L 12 16.5 M 8 13 L 12 12.5 L 16 13 M 12 16.5 L 9.5 21 M 12 16.5 L 14.5 21"
+            {...s}
+          />
         </>
       );
     default: // theatre mask

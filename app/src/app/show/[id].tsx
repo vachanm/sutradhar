@@ -118,7 +118,9 @@ export default function ShowDetail() {
               <View style={styles.pills}>
                 <Pill icon="drama-masks" label={s.art_form_name} />
                 <Pill icon="timer-outline" label={t('show.minutes', { count: s.duration_min })} />
-                {s.family_friendly && <Pill icon="human-male-female-child" label={t('filters.family')} />}
+                {s.family_friendly && (
+                  <Pill icon="human-male-female-child" label={t('filters.family')} />
+                )}
                 {s.deal_active && <Badge kind="deal" />}
               </View>
               <Text variant="display">{s.title}</Text>

@@ -58,6 +58,27 @@ export function AgentCardView({ card }: { card: AgentCard }) {
           </Text>
         </Card>
       );
+    case 'request': {
+      const r = card.request;
+      return (
+        <Card
+          onPress={() => router.push(`/inbox/${r.id}`)}
+          accessibilityLabel={r.organisation ?? r.event_type}>
+          <View style={styles.row}>
+            <Icon name="email-outline" size={32} color="brass" />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text variant="title" numberOfLines={1}>
+                {r.organisation ?? r.event_type}
+              </Text>
+              <Text variant="caption" color="body" numberOfLines={1}>
+                {`${r.event_type} · ${r.event_date}`}
+              </Text>
+            </View>
+            <Text variant="title">{formatINR(r.fee ?? r.budget ?? 0)}</Text>
+          </View>
+        </Card>
+      );
+    }
     case 'price':
       return <FairPriceCard suggestion={card.suggestion} onPick={() => {}} />;
     default:

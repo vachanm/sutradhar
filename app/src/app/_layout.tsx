@@ -22,6 +22,9 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(coreFonts);
   const ready = fontsLoaded || !!fontError;
+  // Screens opened straight from a notification must not call the API before the saved
+  // sign-in is loaded (a 401 there would sign the person out).
+  const authReady = useAuth((s) => s.hydrated);
 
   useEffect(() => {
     if (!ready) return;
@@ -35,7 +38,7 @@ export default function RootLayout() {
     });
   }, [ready]);
 
-  if (!ready) return null;
+  if (!ready || !authReady) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

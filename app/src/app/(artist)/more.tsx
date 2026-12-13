@@ -89,6 +89,11 @@ export default function ArtistMore() {
             onPress={() => setLangOpen(true)}
           />
           <Row
+            icon="email-outline"
+            label={t('inbox.title')}
+            onPress={() => router.push('/inbox')}
+          />
+          <Row
             icon="account-group"
             label={t('earnings.split')}
             onPress={() => router.push('/troupe')}

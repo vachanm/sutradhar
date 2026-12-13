@@ -119,9 +119,21 @@ async def decide(
     lang: str,
     via: str,
     said: str | None = None,
+    otp_code: str | None = None,
 ) -> dict[str, Any]:
-    """Record the artist's explicit decision, then (if yes) execute. Idempotent."""
+    """Record the artist's explicit decision, then (if yes) execute. Idempotent.
+    Legal commitments (requires_otp) also need the one-time code sent to their phone."""
     from app.agent.executors import EXECUTORS
+    from app.services import otp
+
+    if approve and otp_code:
+        cur = await conn.execute(
+            "select requires_otp from public.pending_actions where id = %s and artist_id = %s",
+            (action_id, artist["artist_id"]),
+        )
+        r = await cur.fetchone()
+        if r and r["requires_otp"]:
+            await otp.check(conn, artist["phone"], otp_code)  # raises on a wrong/expired code
 
     async with conn.transaction():
         cur = await conn.execute(
@@ -138,7 +150,7 @@ async def decide(
                 "update public.pending_actions set status = 'expired' where id = %s", (action_id,)
             )
             raise AppError(409, "approval_expired", "That request has expired. Ask again.")
-        if row["requires_otp"] and approve:
+        if row["requires_otp"] and approve and not otp_code:
             raise AppError(409, "otp_required", "This needs an OTP after Yes.")
         await conn.execute(
             """update public.pending_actions set status = %s, decided_at = now(), decided_by = %s
@@ -156,6 +168,7 @@ async def decide(
                         "approve": approve,
                         "via": via,
                         **({"said": said} if said else {}),
+                        **({"otp_verified": True} if row["requires_otp"] and approve else {}),
                     }
                 ),
             ),

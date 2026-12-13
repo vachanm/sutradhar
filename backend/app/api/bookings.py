@@ -380,7 +380,7 @@ async def razorpay_callback(
 ) -> RedirectResponse:
     """Razorpay redirects the in-app browser here; we verify and bounce back to the app."""
     cur = await conn.execute(
-        "select id, booking_id, metadata from public.payments where provider_ref = %s",
+        "select id, booking_id, contract_id, metadata from public.payments where provider_ref = %s",
         (razorpay_payment_link_id,),
     )
     pay = await cur.fetchone()
@@ -400,15 +400,29 @@ async def razorpay_callback(
                     "update public.payments set metadata = metadata || %s where id = %s",
                     (Jsonb({"razorpay_payment_id": razorpay_payment_id}), pay["id"]),
                 )
-                await _confirm(conn, pay["booking_id"], "razorpay", razorpay_payment_link_id)
-            await booking_confirmed(conn, pay["booking_id"])
+                if pay["booking_id"]:
+                    await _confirm(conn, pay["booking_id"], "razorpay", razorpay_payment_link_id)
+                else:  # advance / balance of a private-booking contract
+                    from app.api.private import contract_payment_paid
+
+                    await contract_payment_paid(
+                        conn, pay["id"], "razorpay", razorpay_payment_link_id
+                    )
+            if pay["booking_id"]:
+                await booking_confirmed(conn, pay["booking_id"])
             status = "paid"
         except AppError as e:
             status = e.code
     if not return_url:
         return RedirectResponse("/", status_code=302)
     sep = "&" if "?" in return_url else "?"
-    qs = urlencode({"status": status, "booking_id": str(pay["booking_id"]) if pay else ""})
+    qs = urlencode(
+        {
+            "status": status,
+            "booking_id": str(pay["booking_id"] or "") if pay else "",
+            "contract_id": str(pay["contract_id"] or "") if pay else "",
+        }
+    )
     return RedirectResponse(f"{return_url}{sep}{qs}", status_code=302)
 
 

@@ -302,6 +302,25 @@ export default function Explore() {
         </View>
       )}
 
+      <View style={styles.pad}>
+        <Pressable
+          onPress={() => router.push('/request/new')}
+          accessibilityRole="button"
+          style={styles.promo}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text variant="h2" color="white">
+              {t('request.promoTitle')}
+            </Text>
+            <Text variant="caption" color="onDark">
+              {t('request.promoBody')}
+            </Text>
+          </View>
+          <View style={styles.promoBtn}>
+            <Icon name="arrow-right" size={22} color="ink" />
+          </View>
+        </Pressable>
+      </View>
+
       {(guides.data ?? []).length > 0 && (
         <>
           <View style={styles.pad}>
@@ -482,6 +501,22 @@ const styles = StyleSheet.create({
   catDiscOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   hList: { gap: spacing.md, paddingHorizontal: spacing.md },
   poster: { width: 156 },
+  promo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radius.lg,
+    backgroundColor: colors.ink,
+  },
+  promoBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.turmeric,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   guide: { width: 260 },
   dealBand: {
     backgroundColor: colors.vermilionTint,

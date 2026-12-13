@@ -43,6 +43,8 @@ class Ctx:
     session_id: UUID | None
     provider: Provider
     cards: list[dict[str, Any]] = field(default_factory=list)
+    # Approvals proposed during this turn: the artist must hear them before answering.
+    proposed: set[str] = field(default_factory=set)
 
 
 Handler = Callable[[Ctx, dict[str, Any]], Awaitable[dict[str, Any]]]
@@ -253,17 +255,238 @@ async def list_bookings(ctx: Ctx, a: dict[str, Any]) -> dict[str, Any]:
     return {"bookings": rows, "count": len(rows), "seats": sum(r["qty"] for r in rows)}
 
 
-@tool("list_requests", "read", "Private booking requests from schools, companies and organisers.")
+@tool(
+    "list_requests",
+    "read",
+    "Private booking requests (schools, companies, hotels) and active contracts with what is due.",
+)
 async def list_requests(ctx: Ctx, a: dict[str, Any]) -> dict[str, Any]:
+    from app.api.private import artist_inbox
+
+    new = await artist_inbox(ctx.artist, ctx.conn, "new")
+    active = await artist_inbox(ctx.artist, ctx.conn, "active")
+    for r in new[:3]:
+        ctx.cards.append({"type": "request", "request": r})
+    return {"new_requests": new, "contracts": active}
+
+
+async def _my_request(ctx: Ctx, request_id: str) -> dict[str, Any]:
+    from app.api.private import request_view
+
+    try:
+        UUID(str(request_id))
+    except ValueError as e:
+        raise AppError(404, "not_found", "Which request? Use list_requests for ids.") from e
     cur = await ctx.conn.execute(
-        """select r.id, r.organisation, r.event_type, r.event_date, r.audience_size, r.budget,
-                  r.location_text, rr.status
-           from public.request_recipients rr join public.requests r on r.id = rr.request_id
-           where rr.artist_id = %s and r.status in ('open', 'quoted')
-           order by r.event_date""",
-        (ctx.artist["artist_id"],),
+        "select 1 from public.request_recipients where request_id = %s and artist_id = %s",
+        (request_id, ctx.artist["artist_id"]),
     )
-    return {"requests": await cur.fetchall()}
+    if not await cur.fetchone():
+        raise AppError(404, "not_found", "No such request in your inbox.")
+    return await request_view(ctx.conn, request_id, artist_id=ctx.artist["artist_id"])
+
+
+def _req_rows(r: dict[str, Any]) -> list[dict[str, str]]:
+    return [
+        {"key": "contract.organiser", "value": r.get("organisation") or r["event_type"]},
+        {"key": "detail.when", "value": str(r["event_date"])},
+        {"key": "request.audience", "value": str(r.get("audience_size") or "—")},
+    ]
+
+
+@tool(
+    "accept_request",
+    "approval",
+    "Accept a private booking request at the organiser's budget. Needs the artist's yes; then a contract is drafted for them to sign.",
+    {"request_id": S, "advance_percent": I},
+)
+async def accept_request(ctx: Ctx, a: dict[str, Any]) -> dict[str, Any]:
+    r = await _my_request(ctx, a.get("request_id", ""))
+    if r["status"] not in ("open", "quoted"):
+        return {"error": "request_closed"}
+    pct = int(a.get("advance_percent") or 30)
+    p = await actions.propose(
+        ctx.conn,
+        artist=ctx.artist,
+        session_id=ctx.session_id,
+        tool="accept_request",
+        args={"request_id": r["id"], "advance_percent": pct},
+        summary=(
+            f"Accept {r.get('organisation') or 'the organiser'}'s request: {r.get('art_form_name') or 'a performance'} "
+            f"on {r['event_date']} for {r.get('audience_size') or 'their'} people, for {rupees(r['budget'] or 0)} "
+            f"with {pct}% advance. A contract will be drafted for you to sign."
+        ),
+        rows=[*_req_rows(r), {"key": "contract.fee", "value": rupees(r["budget"] or 0)}],
+        amount=r["budget"],
+        lang=ctx.lang,
+        supersede_key=f"request:{r['id']}",
+    )
+    ctx.cards.append({"type": "approval", "action": p})
+    return {"waiting_for_approval": True, "pending_action_id": str(p["id"])}
+
+
+@tool(
+    "send_counter_offer",
+    "approval",
+    "Offer the organiser a different fee (and advance %). Needs the artist's yes.",
+    {"request_id": S, "amount": I, "advance_percent": I, "message": S},
+)
+async def send_counter_offer(ctx: Ctx, a: dict[str, Any]) -> dict[str, Any]:
+    r = await _my_request(ctx, a.get("request_id", ""))
+    amount = int(a.get("amount") or 0)
+    if amount <= 0:
+        return {"error": "amount_needed", "hint": "Ask how much they want to charge."}
+    pct = int(a.get("advance_percent") or 30)
+    p = await actions.propose(
+        ctx.conn,
+        artist=ctx.artist,
+        session_id=ctx.session_id,
+        tool="send_counter_offer",
+        args={
+            "request_id": r["id"],
+            "amount": amount,
+            "advance_percent": pct,
+            "message": a.get("message"),
+        },
+        summary=(
+            f"Send {r.get('organisation') or 'the organiser'} a quote of {rupees(amount)} "
+            f"(their budget {rupees(r['budget'] or 0)}), {pct}% advance."
+        ),
+        rows=[*_req_rows(r), {"key": "contract.fee", "value": rupees(amount)}],
+        amount=amount,
+        lang=ctx.lang,
+        supersede_key=f"request:{r['id']}",
+    )
+    ctx.cards.append({"type": "approval", "action": p})
+    return {"waiting_for_approval": True, "pending_action_id": str(p["id"])}
+
+
+@tool(
+    "decline_request",
+    "approval",
+    "Politely decline a private booking request. Needs the artist's yes.",
+    {"request_id": S},
+)
+async def decline_request(ctx: Ctx, a: dict[str, Any]) -> dict[str, Any]:
+    r = await _my_request(ctx, a.get("request_id", ""))
+    p = await actions.propose(
+        ctx.conn,
+        artist=ctx.artist,
+        session_id=ctx.session_id,
+        tool="decline_request",
+        args={"request_id": r["id"]},
+        summary=f"Decline {r.get('organisation') or 'the organiser'}'s request for {r['event_date']}.",
+        rows=_req_rows(r),
+        lang=ctx.lang,
+        supersede_key=f"request:{r['id']}",
+    )
+    ctx.cards.append({"type": "approval", "action": p})
+    return {"waiting_for_approval": True, "pending_action_id": str(p["id"])}
+
+
+@tool(
+    "create_contract",
+    "approval",
+    "Draft the contract for a request whose quote was accepted (if it doesn't exist yet).",
+    {"request_id": S},
+)
+async def create_contract(ctx: Ctx, a: dict[str, Any]) -> dict[str, Any]:
+    r = await _my_request(ctx, a.get("request_id", ""))
+    if r.get("contract"):
+        return {
+            "exists": True,
+            "contract_id": r["contract"]["id"],
+            "status": r["contract"]["status"],
+        }
+    if not any(q["status"] == "accepted" for q in r["quotes"]):
+        return {"error": "no_accepted_quote", "hint": "The organiser has not accepted a quote yet."}
+    p = await actions.propose(
+        ctx.conn, artist=ctx.artist, session_id=ctx.session_id, tool="create_contract",
+        args={"request_id": r["id"]}, summary=f"Draft the contract with {r.get('organisation') or 'the organiser'}.",
+        rows=_req_rows(r), lang=ctx.lang, supersede_key=f"mkcontract:{r['id']}",
+    )  # fmt: skip
+    ctx.cards.append({"type": "approval", "action": p})
+    return {"waiting_for_approval": True, "pending_action_id": str(p["id"])}
+
+
+@tool(
+    "confirm_contract",
+    "approval",
+    "Sign a drafted contract. Reads it out; needs the artist's yes AND a one-time code typed on screen.",
+    {"contract_id": S},
+)
+async def confirm_contract(ctx: Ctx, a: dict[str, Any]) -> dict[str, Any]:
+    from app.services import contracts as cdoc
+
+    cur = await ctx.conn.execute(
+        "select * from public.contracts where id::text = %s and artist_id = %s",
+        (str(a.get("contract_id", "")), ctx.artist["artist_id"]),
+    )
+    c = await cur.fetchone()
+    if not c:
+        return {"error": "not_found"}
+    if c["status"] != "draft":
+        return {"already": c["status"]}
+    t = c["terms"]
+    p = await actions.propose(
+        ctx.conn,
+        artist=ctx.artist,
+        session_id=ctx.session_id,
+        tool="confirm_contract",
+        args={"contract_id": str(c["id"]), "request_id": str(c["request_id"])},
+        summary=cdoc.plain_summary(t),
+        rows=[
+            {"key": "contract.organiser", "value": t["organiser"]},
+            {"key": "contract.fee", "value": rupees(t["fee"])},
+            {
+                "key": "contract.advance",
+                "value": f"{rupees(t['advance'])} ({t['advance_percent']}%)",
+            },
+        ],
+        amount=t["fee"],
+        requires_otp=True,
+        lang=ctx.lang,
+        supersede_key=f"contract:{c['id']}",
+    )
+    ctx.cards.append({"type": "approval", "action": p})
+    return {"waiting_for_approval": True, "needs_code": True, "summary": p["summary_en"]}
+
+
+@tool(
+    "cancel_contract",
+    "approval",
+    "Cancel a private booking the artist can no longer do. Refunds the advance and offers the organiser substitute troupes. Needs the artist's yes.",
+    {"contract_id": S},
+)
+async def cancel_contract(ctx: Ctx, a: dict[str, Any]) -> dict[str, Any]:
+    cur = await ctx.conn.execute(
+        "select * from public.contracts where id::text = %s and artist_id = %s and status not in ('cancelled', 'completed')",
+        (str(a.get("contract_id", "")), ctx.artist["artist_id"]),
+    )
+    c = await cur.fetchone()
+    if not c:
+        return {"error": "not_found"}
+    p = await actions.propose(
+        ctx.conn, artist=ctx.artist, session_id=ctx.session_id, tool="cancel_contract",
+        args={"contract_id": str(c["id"])},
+        summary=f"Cancel the booking with {c['terms']['organiser']} on {c['event_date']}. Any advance is refunded and they are offered other troupes.",
+        rows=[{"key": "contract.organiser", "value": c["terms"]["organiser"]}, {"key": "contract.fee", "value": rupees(c["fee"])}],
+        lang=ctx.lang, supersede_key=f"cancelcontract:{c['id']}",
+    )  # fmt: skip
+    ctx.cards.append({"type": "approval", "action": p})
+    return {"waiting_for_approval": True, "pending_action_id": str(p["id"])}
+
+
+@tool(
+    "send_payment_reminder",
+    "logged",
+    "Remind the organiser about money due under a signed contract (at most once a day).",
+    {"contract_id": S},
+)
+async def send_payment_reminder(ctx: Ctx, a: dict[str, Any]) -> dict[str, Any]:
+    from app.api.private import send_payment_reminder as remind
+
+    return await remind(ctx.conn, ctx.artist, a.get("contract_id", ""))
 
 
 @tool(
@@ -728,6 +951,12 @@ async def decide_pending_action(ctx: Ctx, a: dict[str, Any]) -> dict[str, Any]:
         if not w:
             return {"error": "nothing_waiting"}
         aid = w["id"]
+    if str(aid) in ctx.proposed:
+        # §6.4: the yes must come AFTER the artist has seen/heard this exact summary.
+        return {
+            "error": "ask_first",
+            "hint": "Read the approval summary to the artist and wait for their answer next turn.",
+        }
     out = await actions.decide(
         ctx.conn,
         artist=ctx.artist,
@@ -807,6 +1036,13 @@ for _name, _fields in {
     "decide_pending_action": ["approve"],
     "set_availability": ["dates", "status"],
     "remember": ["key", "value"],
+    "accept_request": ["request_id"],
+    "send_counter_offer": ["request_id", "amount"],
+    "decline_request": ["request_id"],
+    "create_contract": ["request_id"],
+    "confirm_contract": ["contract_id"],
+    "cancel_contract": ["contract_id"],
+    "send_payment_reminder": ["contract_id"],
     "translate_text": ["text", "target_language"],
     "draft_show_description": ["notes"],
 }.items():
@@ -820,7 +1056,11 @@ async def run_tool(ctx: Ctx, name: str, args: dict[str, Any]) -> dict[str, Any]:
         return {"error": "unknown_tool", "tool": name}
     try:
         async with ctx.conn.transaction():
-            return await t.handler(ctx, args or {})
+            out = await t.handler(ctx, args or {})
+        for card in ctx.cards:
+            if card.get("type") == "approval" and card["action"].get("status") == "waiting":
+                ctx.proposed.add(str(card["action"]["id"]))
+        return out
     except AppError as e:
         return {"error": e.code, "message": e.message}
     except Exception as e:

@@ -290,7 +290,8 @@ export type AgentCard =
   | { type: 'show'; show: OwnerShow }
   | { type: 'approval'; action: PendingAction }
   | { type: 'earnings'; period: string; totals: Earnings['totals']; balance: number }
-  | { type: 'price'; suggestion: PriceSuggestion; venue: string };
+  | { type: 'price'; suggestion: PriceSuggestion; venue: string }
+  | { type: 'request'; request: InboxItem };
 
 export type AgentTurn = {
   session_id: string;
@@ -298,4 +299,133 @@ export type AgentTurn = {
   reply: { text: string; language: string; audio_url: string | null };
   cards: AgentCard[];
   pending: PendingAction[];
+};
+
+// --- private bookings (Phase 7) ---------------------------------------------------------
+
+export type ContractPayment = {
+  id: string;
+  type: 'advance' | 'balance';
+  amount: number;
+  status: 'created' | 'pending' | 'paid' | 'failed' | 'refunded';
+  due_date: string | null;
+  paid_at: string | null;
+  provider: string;
+};
+
+export type PaymentReminder = {
+  day_after_event: number;
+  channel: 'in_app' | 'push' | 'escalation';
+  message: string;
+  sent_at: string;
+};
+
+export type ContractTerms = {
+  organiser: string;
+  contact_name: string | null;
+  troupe: string;
+  art_form: string;
+  event_type: string;
+  event_date: string;
+  start_time: string | null;
+  duration_min: number;
+  audience_size: number | null;
+  venue: string;
+  performers: number | null;
+  fee: number;
+  advance_percent: number;
+  advance: number;
+  balance: number;
+  cancellation: string;
+  notes: string | null;
+};
+
+export type Contract = {
+  id: string;
+  status: 'draft' | 'artist_signed' | 'signed' | 'completed' | 'cancelled';
+  terms: ContractTerms;
+  fee: number;
+  advance_percent: number;
+  event_date: string;
+  artist_confirmed_at: string | null;
+  organiser_confirmed_at: string | null;
+  otp_verified: boolean;
+  summary: string;
+  summary_local: string;
+  payments: ContractPayment[];
+  reminders: PaymentReminder[];
+  pending_action_id: string | null;
+};
+
+export type Quote = {
+  id: string;
+  artist_id: string;
+  amount: number;
+  advance_percent: number;
+  message: string | null;
+  status: 'pending' | 'accepted' | 'declined' | 'countered' | 'withdrawn';
+  created_at: string;
+  troupe_name: string;
+  verified: boolean;
+  rating: number | null;
+  reviews: number | null;
+};
+
+export type PrivateRequest = {
+  id: string;
+  organisation: string | null;
+  event_type: string;
+  art_form: string | null;
+  art_form_name: string | null;
+  art_form_icon: string | null;
+  event_date: string;
+  start_time: string | null;
+  audience_size: number | null;
+  budget: number | null;
+  location_text: string | null;
+  details: {
+    duration_min?: number;
+    notes?: string;
+    contact_name?: string;
+    substitutes?: { artist_id: string; troupe_name: string; km: number | null }[];
+  };
+  status: 'open' | 'quoted' | 'accepted' | 'contracted' | 'cancelled' | 'closed';
+  organiser_name: string | null;
+  sent_to: number;
+  quotes: Quote[];
+  contract: Contract | null;
+  my_status?: 'new' | 'seen' | 'quoted' | 'declined' | null;
+  created_at: string;
+};
+
+export type RequestSummary = {
+  id: string;
+  organisation: string | null;
+  event_type: string;
+  event_date: string;
+  budget: number | null;
+  status: PrivateRequest['status'];
+  art_form_name: string | null;
+  art_form_icon: string | null;
+  quotes_waiting: number;
+  contract_status: Contract['status'] | null;
+};
+
+export type InboxItem = {
+  id: string;
+  organisation: string | null;
+  event_type: string;
+  event_date: string;
+  start_time: string | null;
+  audience_size: number | null;
+  budget: number | null;
+  location_text: string | null;
+  status: PrivateRequest['status'];
+  my_status: 'new' | 'seen' | 'quoted' | 'declined';
+  art_form_name: string | null;
+  art_form_icon: string | null;
+  contract_id: string | null;
+  contract_status: Contract['status'] | null;
+  fee: number | null;
+  amount_due: number;
 };

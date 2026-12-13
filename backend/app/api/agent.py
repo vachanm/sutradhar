@@ -145,6 +145,7 @@ async def waiting_actions(
 class DecideIn(BaseModel):
     approve: bool
     language: str | None = None
+    otp: str | None = Field(default=None, min_length=4, max_length=8)
 
 
 @router.post("/actions/{action_id}/decide")
@@ -157,8 +158,24 @@ async def decide(action_id: UUID, body: DecideIn, artist: Artist, conn: Conn) ->
         approve=body.approve,
         lang=_lang(body.language, artist),
         via="tap",
+        otp_code=body.otp,
     )
     return json.loads(json.dumps(out, default=str))
+
+
+@router.post("/actions/{action_id}/otp")
+async def action_otp(action_id: UUID, artist: Artist, conn: Conn) -> dict[str, Any]:
+    """Send the one-time code for an approval that needs it (TEST MODE: shown on screen)."""
+    from app.services import otp
+
+    cur = await conn.execute(
+        "select requires_otp, status from public.pending_actions where id = %s and artist_id = %s",
+        (action_id, artist["artist_id"]),
+    )
+    r = await cur.fetchone()
+    if not r or r["status"] != "waiting" or not r["requires_otp"]:
+        raise AppError(409, "no_code_needed", "This approval does not need a code.")
+    return await otp.issue(conn, artist["phone"])
 
 
 @router.get("/session")
@@ -206,6 +223,18 @@ FORMS: dict[str, dict[str, Any]] = {
         "price": {"type": "integer", "description": "ticket price in rupees"},
         "description": {"type": "string"},
     },
+    "request": {
+        "event_type": {"type": "string", "description": "e.g. annual day, wedding"},
+        "organisation": {"type": "string"},
+        "art_form": {"type": "string", "description": "art form name if said"},
+        "date": {"type": "string", "description": "YYYY-MM-DD"},
+        "time": {"type": "string", "description": "HH:MM 24h"},
+        "duration_min": {"type": "integer"},
+        "audience_size": {"type": "integer"},
+        "budget": {"type": "integer", "description": "rupees"},
+        "location_text": {"type": "string", "description": "place or venue"},
+        "notes": {"type": "string"},
+    },
     "artist": {
         "name": {"type": "string", "description": "the speaker's own name"},
         "troupe_name": {"type": "string"},
@@ -224,7 +253,7 @@ FORMS: dict[str, dict[str, Any]] = {
 
 
 class ExtractIn(BaseModel):
-    form: Literal["show", "artist"]
+    form: Literal["show", "artist", "request"]
     text: str = Field(min_length=1, max_length=1500)
     english: str | None = None
     field: str | None = None  # when answering one onboarding question
@@ -277,7 +306,7 @@ async def extract(body: ExtractIn, profile: Profile) -> dict[str, Any]:
 async def extract_voice(
     profile: Profile,
     file: UploadFile,
-    form: Literal["show", "artist"] = Form(...),
+    form: Literal["show", "artist", "request"] = Form(...),
     field: str = Form(default=""),
 ) -> dict[str, Any]:
     data, suffix = await read_upload(file)

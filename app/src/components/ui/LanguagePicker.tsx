@@ -17,7 +17,17 @@ type Props = {
 
 /** A letter from each script, shown large on its tile. */
 const GLYPH: Record<string, string> = {
-  en: 'A', hi: 'अ', bn: 'অ', mr: 'म', ta: 'அ', te: 'అ', kn: 'ಅ', ml: 'അ', gu: 'અ', pa: 'ਅ', or: 'ଅ',
+  en: 'A',
+  hi: 'अ',
+  bn: 'অ',
+  mr: 'म',
+  ta: 'அ',
+  te: 'అ',
+  kn: 'ಅ',
+  ml: 'അ',
+  gu: 'અ',
+  pa: 'ਅ',
+  or: 'ଅ',
 };
 
 /** Two-column grid of tiles, each language named in its own script. */
@@ -38,7 +48,10 @@ export function LanguagePicker({ value, onChange, options }: Props) {
             accessibilityState={{ selected }}
             accessibilityLabel={`${l.native}, ${l.english}`}
             style={[styles.tile, selected && styles.selected]}>
-            <Text variant="display" color={selected ? 'vermilion' : 'hairline'} style={styles.glyph}>
+            <Text
+              variant="display"
+              color={selected ? 'vermilion' : 'hairline'}
+              style={styles.glyph}>
               {GLYPH[l.code] ?? ''}
             </Text>
             <Text variant="title" numberOfLines={1}>

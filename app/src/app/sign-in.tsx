@@ -436,7 +436,12 @@ const styles = StyleSheet.create({
   sentRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
   resend: { alignItems: 'center' },
   error: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: -spacing.sm },
-  testLine: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, justifyContent: 'center' },
+  testLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    justifyContent: 'center',
+  },
   demoRow: {
     flexDirection: 'row',
     alignItems: 'center',

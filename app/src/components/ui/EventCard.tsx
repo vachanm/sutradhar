@@ -163,7 +163,11 @@ export function EventCard(p: EventCardProps) {
           </Text>
           <View style={styles.inline}>
             {p.verified && <BrassShield size={15} />}
-            <Text variant="caption" color="white" numberOfLines={1} style={{ opacity: 0.9, flexShrink: 1 }}>
+            <Text
+              variant="caption"
+              color="white"
+              numberOfLines={1}
+              style={{ opacity: 0.9, flexShrink: 1 }}>
               {p.troupe}
             </Text>
           </View>

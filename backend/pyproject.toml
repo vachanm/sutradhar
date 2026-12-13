@@ -12,6 +12,7 @@ dependencies = [
     "pydantic-settings>=2.16.4",
     "pyjwt>=2.15.1",
     "python-multipart>=0.0.34",
+    "reportlab>=5.1.3",
     "supabase>=2.34.1",
     "uvicorn[standard]>=0.56.0",
 ]
@@ -41,6 +42,9 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 "app/agent/yesno.py" = ["E501"]  # word lists
 "app/jobs/proactive.py" = ["E501"]  # message prose
 "app/api/notifications.py" = ["E501"]  # SQL
+"app/api/private.py" = ["E501"]  # SQL + message prose
+"app/agent/executors.py" = ["E501"]  # SQL
+"app/services/contracts.py" = ["E501"]  # contract prose
 "tests/*" = ["E501"]
 
 [tool.ruff.lint.flake8-bugbear]

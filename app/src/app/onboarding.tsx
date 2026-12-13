@@ -217,7 +217,11 @@ export default function Onboarding() {
                     accessibilityState={{ checked: on }}
                     style={[styles.tile, on && styles.tileOn]}>
                     <View style={[styles.iconDisc, on && { backgroundColor: colors.vermilion }]}>
-                      <ArtFormIcon slug={it.icon} size={28} color={on ? colors.white : colors.ink} />
+                      <ArtFormIcon
+                        slug={it.icon}
+                        size={28}
+                        color={on ? colors.white : colors.ink}
+                      />
                     </View>
                     <Text variant="title">{t(`interests.${it.key}`)}</Text>
                     {on && (

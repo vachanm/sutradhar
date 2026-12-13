@@ -151,8 +151,8 @@ export default function DevStatus() {
         <Card>
           <Text variant="h2">Proactive agent</Text>
           <Text variant="body" color="body" style={{ marginVertical: spacing.sm }}>
-            These run by themselves (unsold seats and reminders every 5 minutes, payment
-            follow-ups daily, the summary on Mondays). Run one now for the demo.
+            These run by themselves (unsold seats and reminders every 5 minutes, payment follow-ups
+            daily, the summary on Mondays). Run one now for the demo.
           </Text>
           <View style={{ gap: spacing.sm }}>
             {(

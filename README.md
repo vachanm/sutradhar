@@ -63,7 +63,8 @@ Hackathon rules allow sandboxed integrations if they are clearly labelled. Every
 
 | What | How it is simulated | Switch |
 |---|---|---|
-| Phone OTP | No SMS is sent; the backend accepts demo code `123456` (still rate-limited, 5 tries) | `DEMO_OTP=true` (backend) |
+| Phone OTP | No SMS is sent; the backend accepts demo code `123456` (still rate-limited, 5 tries). Same for signing contracts | `DEMO_OTP=true` (backend) |
+| Contract payments | Advance and balance of private bookings use the same Razorpay TEST links / in-app test payment; refunds on cancellation are simulated | always TEST MODE |
 | Ticket payments | **Razorpay TEST mode** payment links (test keys only — the backend refuses `rzp_live_` keys), opened in an in-app browser; signature verified on return. Fallback: in-app test payment (`POST /bookings/{id}/pay/mock`) | `RAZORPAY_KEY_ID/SECRET` (backend) |
 | Refunds | Razorpay-paid tickets are refunded through Razorpay's test API; others are marked `refunded`. No real money moves | always TEST MODE |
 | Location | Tourists can pick a demo place (Munnar, Kochi, Udupi, Mysuru) instead of GPS, so the Munnar demo works anywhere | in-app |
@@ -111,6 +112,14 @@ The backend runs these with APScheduler (`app/jobs/`); each is idempotent, so a 
 | Events | instantly | Booking confirmed (customer + artist), show cancelled (refund + a similar show to try). |
 
 Every notification is stored in the reader's language (Sarvam translate) and has a play button that reads it aloud.
+
+## Private bookings and contracts (Phase 7)
+
+1. **Organiser** (customer side → Profile → *Book a private show*, or the Explore banner): event, art form (or any), date and time, audience, budget, place — by form or voice. The request goes to matching troupes (same art form, place within their travel radius).
+2. **Artist** (Home card or More → *Booking requests*): **Accept** at the organiser's budget (that is a deal: a contract is drafted at once), **ask a different fee** (the organiser accepts or not), or **decline** — by tap or by voice ("accept the school request").
+3. **Contract**: a one-page agreement (who, what, when, where, fee, advance %, balance due, cancellation terms), read aloud in the artist's language. The artist signs with **Yes + a one-time code** (TEST MODE: `123456`), then the organiser signs. The PDF opens through a private link that expires in an hour.
+4. **Advance** (30% by default) and later the **balance** are paid in TEST MODE (Razorpay test link, or the in-app test payment). Unpaid balances get reminders on day 3, 7 and 14 after the event; day 14 also tells the artist. The trail shows on both sides.
+5. **Recovery**: if the artists cancel, any advance is refunded (TEST MODE) and the organiser is offered up to three similar troupes to invite instead.
 
 ## Razorpay test payments
 

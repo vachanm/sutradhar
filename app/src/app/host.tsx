@@ -43,6 +43,7 @@ import { useArtForms, useManagedShow, useMyArtist, usePriceSuggestion } from '@/
 import { colors, radius, shadow, spacing } from '@/lib/theme';
 import type { Venue } from '@/lib/types';
 import { pickPhoto, uploadPhoto } from '@/lib/upload';
+import { useNow } from '@/lib/useNow';
 
 type Step = 'what' | 'when' | 'where' | 'price' | 'photo' | 'preview';
 type ExtractResp = {
@@ -132,6 +133,8 @@ export default function Host() {
 
 function HostForm({ editId, initial }: { editId?: string; initial: Draft }) {
   const { t } = useTranslation();
+  const now = useNow(30_000);
+  const [draftId, setDraftId] = useState<string | undefined>();
   const qc = useQueryClient();
   const toast = useToast();
   const insets = useSafeAreaInsets();
@@ -206,9 +209,12 @@ function HostForm({ editId, initial }: { editId?: string; initial: Draft }) {
   const formIcon = artForms.data?.find((a) => a.slug === d.artForm)?.icon;
 
   const index = STEPS.indexOf(step);
+  // Shows go on sale at least 30 minutes before they start (same rule as the server).
+  const tooSoon =
+    !!d.date && !!d.time && new Date(istIso(d.date, d.time)).getTime() < now + 30 * 60_000;
   const canNext = {
     what: !!d.artForm && d.title.trim().length >= 3,
-    when: !!d.date && !!d.time,
+    when: !!d.date && !!d.time && !tooSoon,
     where: !!d.venue,
     price: d.seats > 0 && d.price != null && d.price >= 0,
     photo: !uploading,
@@ -228,14 +234,16 @@ function HostForm({ editId, initial }: { editId?: string; initial: Draft }) {
     story_languages: d.storyLanguages,
   });
 
-  /** Create or update the draft; returns its id. */
+  /** Create or update the draft; returns its id. A retry reuses the same draft. */
   const saveDraft = async (): Promise<string> => {
-    if (editId) {
+    const id = editId ?? draftId;
+    if (id) {
       const { art_form: _skip, ...rest } = body();
-      await api(`/shows/${editId}`, { method: 'PATCH', body: rest });
-      return editId;
+      await api(`/shows/${id}`, { method: 'PATCH', body: editId ? rest : body() });
+      return id;
     }
     const s = await apiPost<{ id: string }>('/shows', body());
+    setDraftId(s.id);
     return s.id;
   };
 
@@ -398,6 +406,14 @@ function HostForm({ editId, initial }: { editId?: string; initial: Draft }) {
                   }
                 />
               </Group>
+              {tooSoon && (
+                <View style={styles.warn} accessibilityRole="alert">
+                  <Icon name="clock-alert-outline" size={20} color="error" />
+                  <Text variant="body" color="error" style={{ flex: 1 }}>
+                    {t('errors.tooSoon')}
+                  </Text>
+                </View>
+              )}
               <Group title={t('host.duration')}>
                 {DURATIONS.map((m) => (
                   <Chip
@@ -711,6 +727,7 @@ const styles = StyleSheet.create({
   scroll: { padding: spacing.md, gap: spacing.lg },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  warn: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   seatInput: {
     minWidth: 72,
     minHeight: 52,

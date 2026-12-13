@@ -9,13 +9,7 @@ import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
 export type ButtonVariant =
-  | 'primary'
-  | 'secondary'
-  | 'outline'
-  | 'ghost'
-  | 'ink'
-  | 'ghostOnDark'
-  | 'light';
+  'primary' | 'secondary' | 'outline' | 'ghost' | 'ink' | 'ghostOnDark' | 'light';
 
 type Props = {
   label: string;

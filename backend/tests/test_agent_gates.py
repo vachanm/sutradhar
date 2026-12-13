@@ -248,3 +248,25 @@ async def test_any_catalogue_art_form_by_name(conn, artist):
     res = await run_turn(conn, artist, "Theyyam show", lang="en", provider=llm)
     show = next(c["show"] for c in res.cards if c["type"] == "show")
     assert show["art_form"] == "theyyam" and show["duration_min"] == 150
+
+
+async def test_an_approval_cannot_be_decided_in_the_turn_that_created_it(conn, artist):
+    """§6.4: the yes must follow the artist seeing/hearing the summary."""
+    llm = FakeLLM(
+        [
+            call(
+                "create_show",
+                date=in_days(3),
+                time="18:00",
+                venue_name="Mazhavil hall",
+                seats=50,
+                price=400,
+            ),
+            call("decide_pending_action", approve=True),
+            LLMReply(text="Draft ready. Publish it?"),
+        ]
+    )
+    res = await run_turn(conn, artist, "Saturday show, publish it", lang="en", provider=llm)
+    show = next(c["show"] for c in res.cards if c["type"] == "show")
+    assert (await show_status(conn, show["id"]))["status"] == "draft"
+    assert res.pending and res.pending[0]["status"] == "waiting"

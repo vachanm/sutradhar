@@ -107,6 +107,23 @@ export default function ArtistHome() {
           </View>
         )}
 
+        {(d?.new_requests ?? 0) > 0 && (
+          <Card onPress={() => router.push('/inbox')} accessibilityLabel={t('inbox.title')}>
+            <View style={styles.micRow}>
+              <View style={styles.reqIcon}>
+                <Icon name="email-alert-outline" size={28} color="white" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text variant="title">{t('inbox.homeTitle', { count: d?.new_requests ?? 0 })}</Text>
+                <Text variant="caption" color="body">
+                  {t('inbox.homeBody')}
+                </Text>
+              </View>
+              <Icon name="chevron-right" size={26} color="muted" />
+            </View>
+          </Card>
+        )}
+
         {dash.isLoading ? (
           <Skeleton height={260} radius={radius.md} />
         ) : dash.isError ? (
@@ -220,6 +237,14 @@ const styles = StyleSheet.create({
   scroll: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xl },
   helloRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 4 },
   micRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  reqIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: colors.vermilion,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   ringRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, marginTop: spacing.md },
   inline: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });

@@ -3,22 +3,12 @@ from typing import Any
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
-from app.core.config import get_settings
 from app.core.errors import AppError
-from app.core.security import (
-    DEMO_CODE,
-    Conn,
-    Profile,
-    create_token,
-    hash_code,
-    normalise_phone,
-)
+from app.core.security import Conn, Profile, create_token, normalise_phone
+from app.services import otp
 from app.services.languages import LANGUAGE_CODES
 
 router = APIRouter(tags=["auth"])
-
-MAX_REQUESTS_PER_10_MIN = 5
-MAX_ATTEMPTS = 5
 
 
 class OtpRequest(BaseModel):
@@ -52,49 +42,14 @@ def profile_out(p: dict[str, Any]) -> dict[str, Any]:
 
 @router.post("/auth/otp/request")
 async def request_otp(body: OtpRequest, conn: Conn) -> dict[str, Any]:
-    s = get_settings()
-    phone = normalise_phone(body.phone)
-    if not s.demo_otp:
-        # Real SMS needs a provider (e.g. MSG91/Twilio) — out of scope for the prototype.
-        raise AppError(501, "sms_not_configured", "SMS sign-in is not set up yet.")
-    cur = await conn.execute(
-        "select count(*) as n from public.otp_challenges "
-        "where phone = %s and created_at > now() - interval '10 minutes'",
-        (phone,),
-    )
-    if (await cur.fetchone())["n"] >= MAX_REQUESTS_PER_10_MIN:
-        raise AppError(429, "too_many_requests", "Too many tries. Wait a few minutes.")
-    await conn.execute(
-        "insert into public.otp_challenges (phone, code_hash, expires_at) "
-        "values (%s, %s, now() + interval '10 minutes')",
-        (phone, hash_code(phone, DEMO_CODE)),
-    )
-    return {"sent": True, "phone": phone, "test_mode": True, "demo_code": DEMO_CODE}
+    return await otp.issue(conn, normalise_phone(body.phone))
 
 
 @router.post("/auth/otp/verify")
 async def verify_otp(body: OtpVerify, conn: Conn) -> dict[str, Any]:
     phone = normalise_phone(body.phone)
+    await otp.check(conn, phone, body.code)
     async with conn.transaction():
-        cur = await conn.execute(
-            "select * from public.otp_challenges where phone = %s and consumed_at is null "
-            "and expires_at > now() order by created_at desc limit 1 for update",
-            (phone,),
-        )
-        ch = await cur.fetchone()
-        if not ch:
-            raise AppError(400, "code_expired", "That code has expired. Ask for a new one.")
-        if ch["attempts"] >= MAX_ATTEMPTS:
-            raise AppError(429, "too_many_attempts", "Too many tries. Wait a few minutes.")
-        if ch["code_hash"] != hash_code(phone, body.code.strip()):
-            await conn.execute(
-                "update public.otp_challenges set attempts = attempts + 1 where id = %s",
-                (ch["id"],),
-            )
-            raise AppError(400, "wrong_code", "That code is not right. Try again.")
-        await conn.execute(
-            "update public.otp_challenges set consumed_at = now() where id = %s", (ch["id"],)
-        )
         cur = await conn.execute(
             """insert into public.profiles (phone) values (%s)
                on conflict (phone) do update set updated_at = now()

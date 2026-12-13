@@ -79,6 +79,67 @@ async def update_profile(conn: Conn, artist: dict[str, Any], a: dict[str, Any]) 
     return {"updated": True, "troupe_name": out["troupe_name"]}
 
 
+async def accept_request(conn: Conn, artist: dict[str, Any], a: dict[str, Any]) -> dict[str, Any]:
+    from app.api.private import artist_quote
+
+    return await artist_quote(
+        conn,
+        artist,
+        a["request_id"],
+        advance_percent=int(a.get("advance_percent") or 30),
+        via="voice",
+    )
+
+
+async def send_counter_offer(
+    conn: Conn, artist: dict[str, Any], a: dict[str, Any]
+) -> dict[str, Any]:
+    from app.api.private import artist_quote
+
+    return await artist_quote(
+        conn,
+        artist,
+        a["request_id"],
+        amount=int(a["amount"]),
+        advance_percent=int(a.get("advance_percent") or 30),
+        message=a.get("message"),
+        via="voice",
+    )
+
+
+async def decline_request(conn: Conn, artist: dict[str, Any], a: dict[str, Any]) -> dict[str, Any]:
+    from app.api.private import artist_decline
+
+    return await artist_decline(conn, artist, a["request_id"], via="voice")
+
+
+async def create_contract(conn: Conn, artist: dict[str, Any], a: dict[str, Any]) -> dict[str, Any]:
+    from app.api.private import start_contract
+
+    cur = await conn.execute(
+        "select * from public.quotes where request_id = %s and artist_id = %s and status = 'accepted' "
+        "order by created_at desc limit 1",
+        (a["request_id"], artist["artist_id"]),
+    )
+    q = await cur.fetchone()
+    if not q:
+        raise AppError(409, "no_accepted_quote", "The organiser has not accepted a quote yet.")
+    c = await start_contract(conn, q)
+    return {"contract_id": str(c["id"]), "status": c["status"]}
+
+
+async def confirm_contract(conn: Conn, artist: dict[str, Any], a: dict[str, Any]) -> dict[str, Any]:
+    from app.api.private import artist_sign
+
+    return await artist_sign(conn, artist, a["contract_id"], via="voice")
+
+
+async def cancel_contract(conn: Conn, artist: dict[str, Any], a: dict[str, Any]) -> dict[str, Any]:
+    from app.api.private import artist_cancel_contract
+
+    return await artist_cancel_contract(conn, artist, a["contract_id"], via="voice")
+
+
 EXECUTORS = {
     "publish_show": publish_show,
     "update_show": update_show,
@@ -87,6 +148,12 @@ EXECUTORS = {
     "request_payout": request_payout,
     "set_troupe_split": set_troupe_split,
     "update_profile": update_profile,
+    "accept_request": accept_request,
+    "send_counter_offer": send_counter_offer,
+    "decline_request": decline_request,
+    "create_contract": create_contract,
+    "confirm_contract": confirm_contract,
+    "cancel_contract": cancel_contract,
 }
 
 

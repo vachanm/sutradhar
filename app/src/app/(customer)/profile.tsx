@@ -56,6 +56,21 @@ export default function Profile() {
 
         <Card padded={false}>
           <Row
+            icon="party-popper"
+            label={t('request.new')}
+            value=""
+            onPress={() => router.push('/request/new')}
+          />
+          <Row
+            icon="email-outline"
+            label={t('request.myTitle')}
+            value=""
+            onPress={() => router.push('/my-requests')}
+          />
+        </Card>
+
+        <Card padded={false}>
+          <Row
             icon="translate"
             label={t('profile.language')}
             value={languageInfo(lang).native}

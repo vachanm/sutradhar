@@ -2,7 +2,12 @@
 import type { ReactNode } from 'react';
 import { View, type ViewStyle } from 'react-native';
 
-export type Region = { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number };
+export type Region = {
+  latitude: number;
+  longitude: number;
+  latitudeDelta: number;
+  longitudeDelta: number;
+};
 export const PROVIDER_GOOGLE = 'google';
 
 export default function MapView({ style, children }: { style?: ViewStyle; children?: ReactNode }) {

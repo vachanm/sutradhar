@@ -125,7 +125,16 @@ async def run_turn(
     yn = classify(text) or classify(english)
     if waiting and not yn:
         yn = await judge_approval(provider, waiting["summary"], text, english)
-    if waiting and yn:
+    if waiting and yn == "yes" and waiting.get("requires_otp"):
+        # Legal commitments: a spoken yes is not enough; the code must be typed on screen.
+        ctx.cards.append({"type": "approval", "action": actions.action_out(waiting, lang)})
+        history += provider.user_message(
+            f"[The artist said YES to: {waiting['summary']} It is a contract, so it also needs the "
+            "6-digit code. Tell them in one short sentence to tap Yes on the card and type the code.]"
+        )
+        reply = await provider.complete(system, history, [], max_tokens=200)
+        history.append(reply.native)
+    elif waiting and yn:
         # Money/legal decisions don't depend on the LLM understanding "haan".
         out = await actions.decide(
             conn,

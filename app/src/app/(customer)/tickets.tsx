@@ -5,7 +5,14 @@ import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FadeInRise } from '@/components/motion';
-import { ArtFormPlaceholder, Card, EmptyState, Icon, SkeletonEventCard, Text } from '@/components/ui';
+import {
+  ArtFormPlaceholder,
+  Card,
+  EmptyState,
+  Icon,
+  SkeletonEventCard,
+  Text,
+} from '@/components/ui';
 import { formatCountdown, formatShowTime } from '@/lib/datetime';
 import { friendlyError } from '@/lib/errors';
 import { mediaSource } from '@/lib/media';
@@ -135,7 +142,13 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'stretch' },
   thumb: { width: 88, minHeight: 120, backgroundColor: colors.sand, overflow: 'hidden' },
   body: { flex: 1, padding: spacing.sm + 4, gap: 2, justifyContent: 'center' },
-  foot: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 6, flexWrap: 'wrap' },
+  foot: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: 6,
+    flexWrap: 'wrap',
+  },
   admit: {
     flexDirection: 'row',
     alignItems: 'center',

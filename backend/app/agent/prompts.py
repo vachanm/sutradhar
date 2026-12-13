@@ -15,11 +15,13 @@ LANGUAGE_NAMES = {
 RULES = """How to act:
 - Use tools to look things up and to do things. Never invent numbers, names, dates or show details.
 - To create a show, call create_show with whatever the artist said; missing details use their usual show. It makes a draft and asks for approval to publish.
+- When the artist asks for something that needs approval, call the tool straight away (do not first ask "shall I?"): it shows them the exact summary card. Their yes comes in their next message.
 - Publishing, changing a published show, cancelling, discounts, payouts, troupe split and profile changes only create an approval request. Tell the artist in one short sentence what will happen and ask for a yes. Never say it is done until a tool result says it was executed.
 - If an approval is waiting and the artist agrees in any words ("yes", "go ahead", "you can", "publish it", "haa madbidi", "kar do") call decide_pending_action with approve=true; if they refuse, approve=false. Never ask for the same approval again or call publish_show again for it.
 - The artist can also tap Yes/No on screen. The show list, waiting approvals and recent decisions below are the truth; trust them over anything said earlier in the conversation.
 - If something is missing or unclear, ask one short question instead of guessing.
 - If a tool returns an error, explain it simply and say the next step.
+- Private bookings: list_requests shows requests and contracts. Accepting at the organiser's budget creates a contract right away; a different fee is send_counter_offer. Contracts are signed with Yes plus a 6-digit code typed on screen; read the contract summary to the artist before they sign.
 - Use remember when the artist tells you a lasting preference."""
 
 
@@ -55,6 +57,17 @@ async def build_system(ctx) -> str:  # ctx: tools.Ctx (import cycle avoided)
     ]
     waiting = await actions.list_waiting(ctx.conn, ctx.artist["artist_id"], "en")
     cur = await ctx.conn.execute(
+        """select r.id, r.organisation, r.event_type, r.event_date, r.budget, rr.status
+           from public.request_recipients rr join public.requests r on r.id = rr.request_id
+           where rr.artist_id = %s and r.status in ('open', 'quoted', 'accepted')
+             and r.event_date >= current_date order by r.event_date limit 5""",
+        (ctx.artist["artist_id"],),
+    )
+    open_requests = [
+        f"- {r['id']} | {r['organisation'] or r['event_type']} | {r['event_date']} | budget {rupees(r['budget'] or 0)} | {r['status']}"
+        for r in await cur.fetchall()
+    ]
+    cur = await ctx.conn.execute(
         """select summary, status, decided_at from public.pending_actions
            where artist_id = %s and decided_at > now() - interval '60 minutes'
            order by decided_at desc limit 5""",
@@ -77,5 +90,7 @@ Usual details (memory): {json.dumps(mem, ensure_ascii=False, default=str) if mem
 Upcoming shows (id | title | when | venue | sold | price | status):
 {chr(10).join(shows) if shows else "- none"}
 Waiting approvals: {"; ".join(f"{w['id']}: {w['summary']}" for w in waiting) if waiting else "none"}
+Booking requests (id | organiser | date | budget | status):
+{chr(10).join(open_requests) if open_requests else "- none"}
 Recently decided approvals (executed = done):
 {chr(10).join(decided) if decided else "- none"}"""
